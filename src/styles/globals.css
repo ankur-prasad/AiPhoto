@@ -256,6 +256,51 @@ body {
   @apply bg-white/10 backdrop-blur-md border border-white/20 shadow-lg;
 }
 
+/* Teardrop button styles */
+.teardrop-button-left {
+  position: relative;
+  overflow: hidden;
+}
+
+.teardrop-button-left::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.teardrop-button-left:hover::before {
+  opacity: 1;
+}
+
+.teardrop-button-right {
+  position: relative;
+  overflow: hidden;
+}
+
+.teardrop-button-right::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(225deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.teardrop-button-right:hover::before {
+  opacity: 1;
+}
+
 .divider-glow {
   animation: dividerGlow 3s infinite ease-in-out;
 }
