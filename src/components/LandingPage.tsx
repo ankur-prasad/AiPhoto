@@ -11,6 +11,7 @@ interface LandingPageProps {
   shouldReverseDivider?: boolean;
   lastClickedSide?: 'left' | 'right' | null;
   onNavClick?: () => void;
+  hideLandingText?: boolean;
 }
 
 const LandingPage: React.FC<LandingPageProps> = ({ 
@@ -19,7 +20,8 @@ const LandingPage: React.FC<LandingPageProps> = ({
   onAIClick = () => {}, // Default empty function if not provided
   shouldReverseDivider = false,
   lastClickedSide = null,
-  onNavClick = () => {}
+  onNavClick = () => {},
+  hideLandingText = false
 }) => {
   const [isRightHovered, setIsRightHovered] = useState(false);
   const [isLeftHovered, setIsLeftHovered] = useState(false);
@@ -38,6 +40,15 @@ const LandingPage: React.FC<LandingPageProps> = ({
   useEffect(() => {
     setIsMounted(true);
   }, []);
+
+  // Reset hover states when hideLandingText changes to prevent interference
+  useEffect(() => {
+    if (hideLandingText === false) {
+      // When text is being shown again, reset hover states to ensure clean display
+      setIsLeftHovered(false);
+      setIsRightHovered(false);
+    }
+  }, [hideLandingText]);
 
   // Nav button animation
   const handleNavClick = () => {
@@ -242,45 +253,50 @@ const LandingPage: React.FC<LandingPageProps> = ({
   // Handle reverse divider animation
   useEffect(() => {
     if (shouldReverseDivider && lastClickedSide && dividerRef.current) {
-      // Kill any existing animations to prevent conflicts
-      gsap.killTweensOf(dividerRef.current);
-      gsap.killTweensOf('.left-side');
-      gsap.killTweensOf('.right-side');
+      // Small delay to ensure landing page is fully rendered
+      const animationDelay = setTimeout(() => {
+        // Kill any existing animations to prevent conflicts
+        gsap.killTweensOf(dividerRef.current);
+        gsap.killTweensOf('.left-side');
+        gsap.killTweensOf('.right-side');
+        
+        // Reset divider animation state
+        if (dividerRef.current) {
+          dividerRef.current.style.animation = 'none';
+          dividerRef.current.style.opacity = '1';
+          dividerRef.current.style.visibility = 'visible';
+        }
+        
+        // Start with NO text visible and set initial positions for reverse animation
+        if (lastClickedSide === 'right') {
+          // Coming back from photography
+          gsap.set(dividerRef.current, {
+            left: '0%',
+            transform: 'translateX(0%)',
+            opacity: 1
+          });
+          // Set left side to come from off-screen left (reverse of going left)
+          gsap.set('.left-side', { x: '-100%', opacity: 0 });
+          // Right side starts invisible but in position
+          gsap.set('.right-side', { x: '0%', opacity: 0 });
+        } else {
+          // Coming back from AI
+          gsap.set(dividerRef.current, {
+            left: '100%',
+            transform: 'translateX(-100%)',
+            opacity: 1
+          });
+          // Set right side to come from off-screen right (reverse of going right)
+          gsap.set('.right-side', { x: '100%', opacity: 0 });
+          // Left side starts invisible but in position
+          gsap.set('.left-side', { x: '0%', opacity: 0 });
+        }
+        
+        // Start the reverse animation immediately
+        reverseDividerAnimation(lastClickedSide);
+      }, 50); // Small delay to ensure DOM is ready
       
-      // Reset divider animation state
-      if (dividerRef.current) {
-        dividerRef.current.style.animation = 'none';
-        dividerRef.current.style.opacity = '1';
-        dividerRef.current.style.visibility = 'visible';
-      }
-      
-      // Start with NO text visible and set initial positions for reverse animation
-      if (lastClickedSide === 'right') {
-        // Coming back from photography
-        gsap.set(dividerRef.current, {
-          left: '0%',
-          transform: 'translateX(0%)',
-          opacity: 1
-        });
-        // Set left side to come from off-screen left (reverse of going left)
-        gsap.set('.left-side', { x: '-100%', opacity: 0 });
-        // Right side starts invisible but in position
-        gsap.set('.right-side', { x: '0%', opacity: 0 });
-      } else {
-        // Coming back from AI
-        gsap.set(dividerRef.current, {
-          left: '100%',
-          transform: 'translateX(-100%)',
-          opacity: 1
-        });
-        // Set right side to come from off-screen right (reverse of going right)
-        gsap.set('.right-side', { x: '100%', opacity: 0 });
-        // Left side starts invisible but in position
-        gsap.set('.left-side', { x: '0%', opacity: 0 });
-      }
-      
-      // Start the reverse animation immediately
-      reverseDividerAnimation(lastClickedSide);
+      return () => clearTimeout(animationDelay);
     }
   }, [shouldReverseDivider, lastClickedSide]);
   
@@ -467,7 +483,9 @@ const LandingPage: React.FC<LandingPageProps> = ({
           {/* Left Side - ANKUR/AI */}
           <div className="left-side flex-1 flex items-center justify-end pr-8 relative z-10">
             <div className="text-right">
-              <p className="text-lg text-white/70 mb-8 tracking-wider">WELCOME TO</p>
+              <p className={`text-lg text-white/70 mb-8 tracking-wider transition-opacity duration-300 ${
+                hideLandingText ? 'opacity-0' : 'opacity-100'
+              }`}>WELCOME TO</p>
               <div className="flex flex-col items-end">
                 <div 
                   className="cursor-pointer relative h-[1.1em] mb-8"
@@ -478,6 +496,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   <div className="relative w-[8rem] h-[1.1em]">
                     <h1 
                       className={`text-7xl font-bold text-white tracking-wider font-sans absolute top-0 right-0 transition-all duration-300 ${
+                        hideLandingText ? 'opacity-0' : 
                         isLeftHovered ? 'opacity-0 transform -translate-y-4' : 'opacity-100 transform translate-y-0'
                       }`}
                     >
@@ -485,6 +504,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                     </h1>
                     <h1 
                       className={`text-7xl font-bold text-white tracking-wider font-sans absolute top-0 right-0 transition-all duration-300 ${
+                        hideLandingText ? 'opacity-0' :
                         isLeftHovered ? 'opacity-100 transform translate-y-0' : 'opacity-0 transform translate-y-4'
                       }`}
                     >
@@ -492,7 +512,9 @@ const LandingPage: React.FC<LandingPageProps> = ({
                     </h1>
                   </div>
                 </div>
-                <p className="text-sm text-white/50 mt-8 tracking-widest relative z-10">WEBSITE</p>
+                <p className={`text-sm text-white/50 mt-8 tracking-widest relative z-10 transition-opacity duration-300 ${
+                  hideLandingText ? 'opacity-0' : 'opacity-100'
+                }`}>WEBSITE</p>
               </div>
             </div>
           </div>
@@ -553,7 +575,9 @@ const LandingPage: React.FC<LandingPageProps> = ({
           <div className="right-side flex-1 flex items-center justify-start pl-8 relative">
             {/* Text */}
             <div className="text-left relative z-10">
-              <p className="text-lg text-white/70 mb-8 tracking-wider">EXPLORE</p>
+              <p className={`text-lg text-white/70 mb-8 tracking-wider transition-opacity duration-300 ${
+                hideLandingText ? 'opacity-0' : 'opacity-100'
+              }`}>EXPLORE</p>
               <div className="flex flex-col items-start">
                 <div 
                   className="cursor-pointer relative h-[1.1em] mb-8"
@@ -564,6 +588,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   <div className="relative w-[20rem] h-[1.1em]">
                     <h1 
                       className={`text-7xl font-bold text-white tracking-wider font-sans absolute top-0 left-0 transition-all duration-300 ${
+                        hideLandingText ? 'opacity-0' :
                         isRightHovered ? 'opacity-0 transform -translate-y-4' : 'opacity-100 transform translate-y-0'
                       }`}
                     >
@@ -571,6 +596,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                     </h1>
                     <h1 
                       className={`text-7xl font-bold text-white tracking-wider font-sans absolute top-0 left-0 whitespace-nowrap transition-all duration-300 ${
+                        hideLandingText ? 'opacity-0' :
                         isRightHovered ? 'opacity-100 transform translate-y-0' : 'opacity-0 transform translate-y-4'
                       }`}
                     >
@@ -578,7 +604,9 @@ const LandingPage: React.FC<LandingPageProps> = ({
                     </h1>
                   </div>
                 </div>
-                <p className="text-sm text-white/50 mt-8 tracking-widest relative z-10">PORTFOLIO</p>
+                <p className={`text-sm text-white/50 mt-8 tracking-widest relative z-10 transition-opacity duration-300 ${
+                  hideLandingText ? 'opacity-0' : 'opacity-100'
+                }`}>PORTFOLIO</p>
               </div>
             </div>{/* Gradient background instead of globe */}
             <div className="absolute right-0 top-0 h-full w-1/2 overflow-hidden">

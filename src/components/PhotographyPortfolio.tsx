@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import LandingPage from './LandingPage';
 import ViewSelection from './ViewSelection';
 import GalleryView from './GalleryView';
@@ -28,41 +28,91 @@ const PhotographyPortfolio: React.FC = () => {
   const [borderReverse, setBorderReverse] = useState(false);
   const [shouldReverseDivider, setShouldReverseDivider] = useState(false);
   const [lastClickedSide, setLastClickedSide] = useState<'left' | 'right' | null>(null);
+  const [hideLandingText, setHideLandingText] = useState(false);
+  
+  // Timeout management to prevent conflicts
+  const timeoutsRef = useRef<NodeJS.Timeout[]>([]);
+  
+  // Helper function to clear all timeouts
+  const clearAllTimeouts = () => {
+    timeoutsRef.current.forEach(timeout => clearTimeout(timeout));
+    timeoutsRef.current = [];
+  };
+  
+  // Helper function to add managed timeout
+  const addTimeout = (callback: () => void, delay: number) => {
+    const timeout = setTimeout(() => {
+      callback();
+      // Remove this timeout from the array when it executes
+      timeoutsRef.current = timeoutsRef.current.filter(t => t !== timeout);
+    }, delay);
+    timeoutsRef.current.push(timeout);
+    return timeout;
+  };
+  
+  // Complete state reset function
+  const resetAllStates = () => {
+    clearAllTimeouts();
+    setIsTransitioning(false);
+    setShowBorder(false);
+    setBorderStartSide('right');
+    setBorderReverse(false);
+    setShouldReverseDivider(false);
+    setLastClickedSide(null);
+    setHideLandingText(false);
+  };
   
   // Handle client-side only state
   useEffect(() => {
     setIsMounted(true);
+    
+    // Cleanup on unmount
+    return () => {
+      clearAllTimeouts();
+    };
   }, []);
 
-  // Reset reverse divider state when transitioning to non-landing views
+  // Comprehensive state management for landing page
   useEffect(() => {
-    if (currentView !== 'landing') {
+    if (currentView === 'landing') {
+      // Only do automatic reset if we're not in the middle of a reverse animation
+      // AND all animation states are false (meaning we're truly done with all animations)
+      if (!borderReverse && !shouldReverseDivider && !showBorder && !isTransitioning && lastClickedSide === null) {
+        // This means we've completed all animations and should be in pristine state
+        addTimeout(() => {
+          setHideLandingText(false);
+        }, 50);
+      }
+    } else {
+      // When leaving landing, reset reverse states
       setShouldReverseDivider(false);
     }
-  }, [currentView]);
+  }, [currentView, borderReverse, shouldReverseDivider, showBorder, isTransitioning, lastClickedSide]);
 
   const handleEnterPhotography = () => {
-    // Track that right side (photography) was clicked - but don't trigger reverse animation
+    // Clear any existing timeouts and reset all states
+    clearAllTimeouts();
+    resetAllStates();
+    
+    // Track that right side (photography) was clicked
     setLastClickedSide('right');
     
-    // Reset reverse divider state to prevent unwanted reverse animations
-    setShouldReverseDivider(false);
-    
-    // First, only start the border animation without transitioning the view
     // Set border to start from left side
     setBorderStartSide('left');
     
     // Show the border after the divider animation completes
-    setTimeout(() => {
+    addTimeout(() => {
       setShowBorder(true);
+      // Hide landing page text when border animation starts
+      setHideLandingText(true);
     }, 1300);
     
     // After the border animation completes, then transition to the next view
-    setTimeout(() => {
+    addTimeout(() => {
       setIsTransitioning(true);
       
       // Short delay to start the fade-out
-      setTimeout(() => {
+      addTimeout(() => {
         setCurrentView('selection');
         setIsTransitioning(false);
       }, 500);
@@ -70,27 +120,29 @@ const PhotographyPortfolio: React.FC = () => {
   };
   
   const handleEnterAI = () => {
-    // Track that left side (AI) was clicked - but don't trigger reverse animation
+    // Clear any existing timeouts and reset all states
+    clearAllTimeouts();
+    resetAllStates();
+    
+    // Track that left side (AI) was clicked
     setLastClickedSide('left');
     
-    // Reset reverse divider state to prevent unwanted reverse animations
-    setShouldReverseDivider(false);
-    
-    // First, only start the border animation without transitioning the view
     // Set border to start from right side
     setBorderStartSide('right');
     
     // Show the border after the divider animation completes
-    setTimeout(() => {
+    addTimeout(() => {
       setShowBorder(true);
+      // Hide landing page text when border animation starts
+      setHideLandingText(true);
     }, 1300);
     
     // After the border animation completes, then transition to the next view
-    setTimeout(() => {
+    addTimeout(() => {
       setIsTransitioning(true);
       
       // Short delay to start the fade-out
-      setTimeout(() => {
+      addTimeout(() => {
         setCurrentView('ai');
         setIsTransitioning(false);
       }, 500);
@@ -111,52 +163,46 @@ const PhotographyPortfolio: React.FC = () => {
 
   const handleBackClick = () => {
     // Only trigger reverse animation when coming back from selection or AI views
-    // This ensures reverse animation only happens when the home button is clicked
     if (currentView === 'selection' || currentView === 'ai') {
-      // Start transition and switch to landing page with fade
-      setIsTransitioning(true);
+      // Clear any existing timeouts from forward animations
+      clearAllTimeouts();
       
-      setTimeout(() => {
-        setCurrentView('landing');
+      // Hide the overlay immediately
+      setCurrentView('landing');
+      
+      // Start reverse animations immediately
+      if (lastClickedSide) {
+        // Start border reverse immediately
+        setBorderReverse(true);
         
-        // Start reverse animations shortly after page switch
-        // Only if we have a valid lastClickedSide (from the previous forward navigation)
-        if (lastClickedSide) {
-          setTimeout(() => {
-            // Start border reverse first
-            setBorderReverse(true);
-            
-            // Start divider reverse just 50ms after border starts
-            setTimeout(() => {
-              setShouldReverseDivider(true);
-            }, 50); // Very short delay after border starts
-            
-            setIsTransitioning(false);
-          }, 100);
-        } else {
-          // No reverse animation needed, just finish transition
-          setIsTransitioning(false);
-        }
+        // Start divider reverse 200ms after border starts
+        addTimeout(() => {
+          setShouldReverseDivider(true);
+        }, 200);
         
-        // Clean up after animations complete
-        setTimeout(() => {
-          setShowBorder(false);
-          setBorderReverse(false);
-          setShouldReverseDivider(false);
-          // Clear the lastClickedSide after reverse animation to prevent future unwanted triggers
-          setLastClickedSide(null);
-        }, 3000); // Border (2000ms) + Divider (1000ms) + buffer
-      }, 500); // Controlled fade transition
+        // Show landing text again DURING the reverse animation (when divider starts reversing)
+        addTimeout(() => {
+          setHideLandingText(false);
+        }, 800); // Delay text appearance to be smooth with the reverse animation
+      } else {
+        // If no lastClickedSide, reset text immediately since no animation is happening
+        setHideLandingText(false);
+      }
+      
+      // Clean up after animations complete
+      addTimeout(() => {
+        resetAllStates();
+      }, 3500);
     } else {
       // Normal back behavior for gallery/globe views
       setIsTransitioning(true);
       
-      setTimeout(() => {
+      addTimeout(() => {
         if (currentView === 'gallery' || currentView === 'globe') {
           setCurrentView('selection');
         }
         
-        setTimeout(() => {
+        addTimeout(() => {
           setIsTransitioning(false);
         }, 100);
       }, 1000);
@@ -203,7 +249,7 @@ const PhotographyPortfolio: React.FC = () => {
       
       {/* Animated border */}
       {/* Animated border that appears after the divider animation */}
-      <AnimatedBorder startSide={borderStartSide} isActive={showBorder} />
+      <AnimatedBorder startSide={borderStartSide} isActive={showBorder} reverse={borderReverse} />
       {/* Background atmospheric gradient */}
       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-purple-500/10 to-blue-400/20"></div>
       
@@ -214,47 +260,56 @@ const PhotographyPortfolio: React.FC = () => {
         </div>
       ) : (
         <>
-          {currentView === 'landing' && (
-            <LandingPage 
-              onEnterGlobe={handleEnterPhotography} 
-              onAIClick={handleEnterAI}
-              isTransitioning={isTransitioning}
-              shouldReverseDivider={shouldReverseDivider}
-              lastClickedSide={lastClickedSide}
-            />
-          )}
+          {/* Always render LandingPage as base layer */}
+          <LandingPage 
+            onEnterGlobe={handleEnterPhotography} 
+            onAIClick={handleEnterAI}
+            isTransitioning={isTransitioning && currentView !== 'landing'}
+            shouldReverseDivider={shouldReverseDivider}
+            lastClickedSide={lastClickedSide}
+            hideLandingText={hideLandingText}
+          />
           
+          {/* Overlay other views on top of landing page */}
           {currentView === 'selection' && (
-            <ViewSelection
-              onSelectGallery={handleSelectGallery}
-              onSelectGlobe={handleSelectGlobe}
-              onBackClick={handleBackClick}
-              isTransitioning={isTransitioning}
-            />
+            <div className="absolute inset-0 z-10">
+              <ViewSelection
+                onSelectGallery={handleSelectGallery}
+                onSelectGlobe={handleSelectGlobe}
+                onBackClick={handleBackClick}
+                isTransitioning={isTransitioning}
+              />
+            </div>
           )}
           
           {currentView === 'gallery' && (
-            <GalleryView
-              locations={locations}
-              onLocationClick={handleLocationClick}
-              onBackClick={handleBackClick}
-              onSwitchToGlobe={handleSwitchView}
-              isTransitioning={isTransitioning}
-            />
+            <div className="absolute inset-0 z-10">
+              <GalleryView
+                locations={locations}
+                onLocationClick={handleLocationClick}
+                onBackClick={handleBackClick}
+                onSwitchToGlobe={handleSwitchView}
+                isTransitioning={isTransitioning}
+              />
+            </div>
           )}
           
           {currentView === 'globe' && (
-            <GlobeView 
-              locations={locations}
-              onLocationClick={handleLocationClick}
-              onBackClick={handleBackClick}
-              onSwitchToGallery={handleSwitchView}
-              isTransitioning={isTransitioning}
-            />
+            <div className="absolute inset-0 z-10">
+              <GlobeView 
+                locations={locations}
+                onLocationClick={handleLocationClick}
+                onBackClick={handleBackClick}
+                onSwitchToGallery={handleSwitchView}
+                isTransitioning={isTransitioning}
+              />
+            </div>
           )}
           
           {currentView === 'ai' && (
-            <AIComingSoon onBackClick={handleBackClick} isTransitioning={isTransitioning} />
+            <div className="absolute inset-0 z-10">
+              <AIComingSoon onBackClick={handleBackClick} isTransitioning={isTransitioning} />
+            </div>
           )}
         </>
       )}
