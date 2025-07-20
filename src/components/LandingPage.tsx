@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
+import { Menu, X } from 'lucide-react';
 
 interface LandingPageProps {
   onEnterGlobe: () => void;
@@ -9,6 +10,7 @@ interface LandingPageProps {
   onAIClick?: () => void;
   shouldReverseDivider?: boolean;
   lastClickedSide?: 'left' | 'right' | null;
+  onNavClick?: () => void;
 }
 
 const LandingPage: React.FC<LandingPageProps> = ({ 
@@ -16,13 +18,17 @@ const LandingPage: React.FC<LandingPageProps> = ({
   isTransitioning,
   onAIClick = () => {}, // Default empty function if not provided
   shouldReverseDivider = false,
-  lastClickedSide = null
+  lastClickedSide = null,
+  onNavClick = () => {}
 }) => {
   const [isRightHovered, setIsRightHovered] = useState(false);
   const [isLeftHovered, setIsLeftHovered] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+  const [isNavOpen, setIsNavOpen] = useState(false);
   const dividerRef = useRef<HTMLDivElement>(null);
   const globeContainerRef = useRef<HTMLDivElement>(null);
+  const navButtonRef = useRef<HTMLButtonElement>(null);
+  const navGlowRef = useRef<HTMLDivElement>(null);
   
   // Add state to track if a side has been clicked
   const [rightClicked, setRightClicked] = useState(false);
@@ -32,6 +38,116 @@ const LandingPage: React.FC<LandingPageProps> = ({
   useEffect(() => {
     setIsMounted(true);
   }, []);
+
+  // Nav button animation
+  const handleNavClick = () => {
+    if (!dividerRef.current || !navButtonRef.current || !navGlowRef.current) return;
+    
+    setIsNavOpen(!isNavOpen);
+    
+    if (!isNavOpen) {
+      // Opening animation
+      const tl = gsap.timeline();
+      
+      // Rotate the nav button 90 degrees
+      tl.to(navButtonRef.current, {
+        rotation: 90,
+        duration: 0.3,
+        ease: 'power2.inOut'
+      });
+      
+      // Create black glow that spreads from nav button position
+      tl.to(navGlowRef.current, {
+        opacity: 1,
+        duration: 0.5,
+        ease: 'power2.out'
+      }, 0.1);
+      
+      // Animate the glow spreading up and down
+      tl.fromTo(navGlowRef.current, 
+        { 
+          height: '20px',
+          top: '48px'
+        },
+        {
+          height: '100%',
+          top: '0%',
+          duration: 0.8,
+          ease: 'power2.out'
+        }, 0.2);
+      
+      // After glow animation, expand divider to full screen (stay centered)
+      tl.to(dividerRef.current, {
+        width: '100vw',
+        duration: 0.6,
+        ease: 'power2.inOut'
+      }, 1.2);
+      
+      // After divider opens, push the black glow away from button to the bottom
+      tl.to(navGlowRef.current, {
+        height: '20px',
+        top: '100%',
+        transform: 'translateX(-50%) translateY(-100%)',
+        duration: 0.6,
+        ease: 'power2.out'
+      }, 2.0);
+      
+      // Keep it visible at the bottom (don't fade out)
+      // Black stays at bottom until user clicks to close
+      
+    } else {
+      // Closing animation
+      const tl = gsap.timeline();
+      
+      // First, pull black glow from bottom back to nav button (slower)
+      tl.fromTo(navGlowRef.current,
+        {
+          opacity: 1,
+          height: '20px',
+          top: '100%',
+          transform: 'translateX(-50%) translateY(-100%)'
+        },
+        {
+          height: '100%',
+          top: '0%',
+          transform: 'translateX(-50%) translateY(0%)',
+          duration: 1.0, // Made slower (was 0.6)
+          ease: 'power2.out'
+        });
+      
+      // Wait a bit longer, then close nav and shrink divider
+      tl.to(navButtonRef.current, {
+        rotation: 0,
+        duration: 0.3,
+        ease: 'power2.inOut'
+      }, 1.2); // Adjusted timing for slower pull
+      
+      // Shrink divider back to original size (stay centered)
+      tl.to(dividerRef.current, {
+        width: '8px',
+        duration: 0.6,
+        ease: 'power2.inOut'
+      }, 1.2); // Adjusted timing for slower pull
+      
+      // Pull the black back to nav button and fade away
+      tl.to(navGlowRef.current, {
+        height: '20px',
+        top: '48px',
+        transform: 'translateX(-50%) translateY(0%)',
+        duration: 0.4,
+        ease: 'power2.in'
+      }, 1.6); // Adjusted timing for slower pull
+      
+      // Finally fade out glow at nav button
+      tl.to(navGlowRef.current, {
+        opacity: 0,
+        duration: 0.2,
+        ease: 'power2.in'
+      }, 2.0); // Adjusted timing for slower pull
+    }
+    
+    onNavClick();
+  };
 
   // Reverse animation function
   const reverseDividerAnimation = (side: 'left' | 'right') => {
@@ -330,14 +446,53 @@ const LandingPage: React.FC<LandingPageProps> = ({
           {/* Center Divider - Translucent Glass Effect */}
           <div 
             ref={dividerRef}
-            className="w-2 bg-gradient-to-b from-transparent via-white/30 to-transparent backdrop-blur-sm absolute left-1/2 -translate-x-1/2 top-0 bottom-0 z-20 divider-glow transition-opacity"
+            className="bg-gradient-to-b from-transparent via-white/30 to-transparent backdrop-blur-sm absolute left-1/2 -translate-x-1/2 top-0 bottom-0 z-20 divider-glow transition-opacity"
             style={{ 
-              willChange: 'left, transform, opacity',
+              width: '8px',
+              willChange: 'width',
               opacity: 1,
               animation: 'dividerGlow 3s infinite ease-in-out'
             }}
           >
             <div className="absolute inset-0 bg-white/10 backdrop-blur-sm"></div>
+            
+            {/* Nav button glow effect */}
+            <div 
+              ref={navGlowRef}
+              className="absolute left-1/2 transform -translate-x-1/2 opacity-0 pointer-events-none"
+              style={{
+                width: '8px',
+                height: '20px',
+                top: '48px',
+                background: 'linear-gradient(to bottom, rgba(0,0,0,0.8), rgba(0,0,0,0.4), rgba(0,0,0,0.8))',
+                boxShadow: '0 0 20px rgba(0,0,0,0.8), inset 0 0 10px rgba(0,0,0,0.6)'
+              }}
+            />
+            
+            {/* Nav button */}
+            <button
+              ref={navButtonRef}
+              onClick={handleNavClick}
+              className="absolute left-1/2 transform -translate-x-1/2 -translate-y-1/2 top-12 w-12 h-12 flex items-center justify-center hover:scale-110 transition-all duration-300 z-30 cursor-pointer"
+              aria-label="Navigation Menu"
+            >
+              {/* Menu icon - visible when closed */}
+              <Menu 
+                size={24} 
+                className={`text-white absolute transition-all duration-300 ${
+                  isNavOpen ? 'opacity-0 rotate-90 scale-0' : 'opacity-100 rotate-0 scale-100'
+                }`} 
+                strokeWidth={1.5} 
+              />
+              {/* X icon - visible when open */}
+              <X 
+                size={24} 
+                className={`text-white absolute transition-all duration-300 ${
+                  isNavOpen ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 rotate-90 scale-0'
+                }`} 
+                strokeWidth={1.5} 
+              />
+            </button>
           </div>
 
           {/* Right Side - PRASAD/PHOTOGRAPHY + Earth Horizon */}

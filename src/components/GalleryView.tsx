@@ -33,7 +33,7 @@ const GalleryView: React.FC<GalleryViewProps> = ({
         <div className="flex items-center space-x-6">
           <button
             onClick={onBackClick}
-            className="p-3 rounded-full bg-white/10 backdrop-blur-sm hover:bg-white/20 transition-all duration-300 text-white"
+            className="p-3 rounded-full bg-white/10 backdrop-blur-sm hover:bg-white/20 transition-all duration-300 text-white cursor-pointer"
           >
             <ChevronLeft size={20} />
           </button>
@@ -42,7 +42,7 @@ const GalleryView: React.FC<GalleryViewProps> = ({
         
         <button
           onClick={onSwitchToGlobe}
-          className="py-2 px-4 rounded-lg bg-white/10 backdrop-blur-sm hover:bg-white/20 transition-all duration-300 text-white flex items-center gap-2"
+          className="py-2 px-4 rounded-lg bg-white/10 backdrop-blur-sm hover:bg-white/20 transition-all duration-300 text-white flex items-center gap-2 cursor-pointer"
         >
           <Globe size={18} />
           <span>Switch to Globe View</span>

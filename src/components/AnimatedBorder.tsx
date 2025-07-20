@@ -6,10 +6,9 @@ import { gsap } from 'gsap';
 interface AnimatedBorderProps {
   startSide: 'left' | 'right';
   isActive: boolean;
-  reverse?: boolean;
 }
 
-const AnimatedBorder: React.FC<AnimatedBorderProps> = ({ startSide, isActive, reverse = false }) => {
+const AnimatedBorder: React.FC<AnimatedBorderProps> = ({ startSide, isActive }) => {
   const topBorderRef = useRef<HTMLDivElement>(null);
   const rightBorderRef = useRef<HTMLDivElement>(null);
   const bottomBorderRef = useRef<HTMLDivElement>(null);
@@ -45,30 +44,28 @@ const AnimatedBorder: React.FC<AnimatedBorderProps> = ({ startSide, isActive, re
     
     if (!allRefsAvailable) return;
     
-    if (isActive && !reverse) {
+    if (isActive) {
       const tl = gsap.timeline();
       
       // Get all border elements
       const topBorder = topBorderRef.current;
       const rightBorder = rightBorderRef.current;
       const bottomBorder = bottomBorderRef.current;
-      const leftBorder = leftBorderRef.current;
-
-      // Reset border and corner opacity
-      gsap.set([topBorder, rightBorder, bottomBorder, leftBorder], {
-        opacity: 0
-      });
-      
-      // Get all corner elements
-      const topLeftCorner = topLeftCornerRef.current;
-      const topRightCorner = topRightCornerRef.current;
-      const bottomLeftCorner = bottomLeftCornerRef.current;
-      const bottomRightCorner = bottomRightCornerRef.current;
-      
-      // Reset corner opacity
-      gsap.set([topLeftCorner, topRightCorner, bottomLeftCorner, bottomRightCorner], {
-        opacity: 0
-      });
+      const leftBorder = leftBorderRef.current;// Reset border and corner opacity
+    gsap.set([topBorder, rightBorder, bottomBorder, leftBorder], {
+      opacity: 0
+    });
+    
+    // Get all corner elements
+    const topLeftCorner = topLeftCornerRef.current;
+    const topRightCorner = topRightCornerRef.current;
+    const bottomLeftCorner = bottomLeftCornerRef.current;
+    const bottomRightCorner = bottomRightCornerRef.current;
+    
+    // Reset corner opacity
+    gsap.set([topLeftCorner, topRightCorner, bottomLeftCorner, bottomRightCorner], {
+      opacity: 0
+    });
       
       if (startSide === 'right') {
         // Start from right border
@@ -126,135 +123,53 @@ const AnimatedBorder: React.FC<AnimatedBorderProps> = ({ startSide, isActive, re
           backgroundColor: 'rgba(0, 255, 255, 0.3)',
           ease: 'power2.inOut'
         }, '-=0.25');
-      }
-
-      // Set static glow effect for borders instead of pulsing
-      tl.to([topBorder, rightBorder, bottomBorder, leftBorder], {
+      }// Instead of using corner nodes, we'll just ensure the borders appear in sequence
+  if (startSide === 'right') {
+    // Animation already properly sequenced for borders starting from right
+  } else {
+    // Animation already properly sequenced for borders starting from left
+  }// Set static glow effect for borders instead of pulsing
+    tl.to([topBorder, rightBorder, bottomBorder, leftBorder], {
+      boxShadow: '0 0 15px rgba(0, 255, 255, 0.8), 0 0 30px rgba(0, 255, 255, 0.6)',
+      backgroundColor: 'rgba(0, 255, 255, 0.5)',
+      duration: 0.5,
+      ease: 'power1.inOut'
+    });
+    
+    // Animate the concave corners to appear with the borders
+    if (startSide === 'right') {
+      // First top-right and bottom-right corners
+      tl.to([topRightCorner, bottomRightCorner], {
+        opacity: 1,
         boxShadow: '0 0 15px rgba(0, 255, 255, 0.8), 0 0 30px rgba(0, 255, 255, 0.6)',
-        backgroundColor: 'rgba(0, 255, 255, 0.5)',
-        duration: 0.5,
-        ease: 'power1.inOut'
-      });
+        duration: 0.3,
+        ease: 'power2.inOut'
+      }, "-=0.4");
       
-      // Animate the concave corners to appear with the borders
-      if (startSide === 'right') {
-        // First top-right and bottom-right corners
-        tl.to([topRightCorner, bottomRightCorner], {
-          opacity: 1,
-          boxShadow: '0 0 15px rgba(0, 255, 255, 0.8), 0 0 30px rgba(0, 255, 255, 0.6)',
-          duration: 0.3,
-          ease: 'power2.inOut'
-        }, "-=0.4");
-        
-        // Then top-left and bottom-left corners
-        tl.to([topLeftCorner, bottomLeftCorner], {
-          opacity: 1,
-          boxShadow: '0 0 15px rgba(0, 255, 255, 0.8), 0 0 30px rgba(0, 255, 255, 0.6)',
-          duration: 0.3,
-          ease: 'power2.inOut'
-        }, "-=0.1");
-      } else {
-        // First top-left and bottom-left corners
-        tl.to([topLeftCorner, bottomLeftCorner], {
-          opacity: 1,
-          boxShadow: '0 0 15px rgba(0, 255, 255, 0.8), 0 0 30px rgba(0, 255, 255, 0.6)',
-          duration: 0.3,
-          ease: 'power2.inOut'
-        }, "-=0.4");
-        
-        // Then top-right and bottom-right corners
-        tl.to([topRightCorner, bottomRightCorner], {
-          opacity: 1,
-          boxShadow: '0 0 15px rgba(0, 255, 255, 0.8), 0 0 30px rgba(0, 255, 255, 0.6)',
-          duration: 0.3,
-          ease: 'power2.inOut'
-        }, "-=0.1");
-      }
-    } else if (isActive && reverse) {
-      // Reverse animation - disappear in reverse order
-      const tl = gsap.timeline();
+      // Then top-left and bottom-left corners
+      tl.to([topLeftCorner, bottomLeftCorner], {
+        opacity: 1,
+        boxShadow: '0 0 15px rgba(0, 255, 255, 0.8), 0 0 30px rgba(0, 255, 255, 0.6)',
+        duration: 0.3,
+        ease: 'power2.inOut'
+      }, "-=0.1");
+    } else {
+      // First top-left and bottom-left corners
+      tl.to([topLeftCorner, bottomLeftCorner], {
+        opacity: 1,
+        boxShadow: '0 0 15px rgba(0, 255, 255, 0.8), 0 0 30px rgba(0, 255, 255, 0.6)',
+        duration: 0.3,
+        ease: 'power2.inOut'
+      }, "-=0.4");
       
-      // Get all border and corner elements
-      const topBorder = topBorderRef.current;
-      const rightBorder = rightBorderRef.current;
-      const bottomBorder = bottomBorderRef.current;
-      const leftBorder = leftBorderRef.current;
-      const topLeftCorner = topLeftCornerRef.current;
-      const topRightCorner = topRightCornerRef.current;
-      const bottomLeftCorner = bottomLeftCornerRef.current;
-      const bottomRightCorner = bottomRightCornerRef.current;
-      
-      if (startSide === 'right') {
-        // Reverse of right-to-left: left border disappears first
-        tl.to(leftBorder, {
-          opacity: 0,
-          duration: 0.3,
-          ease: 'power2.inOut'
-        });
-        
-        // Then top and bottom borders
-        tl.to([topBorder, bottomBorder], {
-          opacity: 0,
-          duration: 0.3,
-          ease: 'power2.inOut',
-          stagger: 0.1
-        }, '-=0.1');
-        
-        // Then corners
-        tl.to([topLeftCorner, bottomLeftCorner], {
-          opacity: 0,
-          duration: 0.2,
-          ease: 'power2.inOut'
-        }, '-=0.2');
-        
-        tl.to([topRightCorner, bottomRightCorner], {
-          opacity: 0,
-          duration: 0.2,
-          ease: 'power2.inOut'
-        }, '-=0.1');
-        
-        // Finally right border
-        tl.to(rightBorder, {
-          opacity: 0,
-          duration: 0.3,
-          ease: 'power2.inOut'
-        }, '-=0.1');
-      } else {
-        // Reverse of left-to-right: right border disappears first
-        tl.to(rightBorder, {
-          opacity: 0,
-          duration: 0.3,
-          ease: 'power2.inOut'
-        });
-        
-        // Then top and bottom borders
-        tl.to([topBorder, bottomBorder], {
-          opacity: 0,
-          duration: 0.3,
-          ease: 'power2.inOut',
-          stagger: 0.1
-        }, '-=0.1');
-        
-        // Then corners
-        tl.to([topRightCorner, bottomRightCorner], {
-          opacity: 0,
-          duration: 0.2,
-          ease: 'power2.inOut'
-        }, '-=0.2');
-        
-        tl.to([topLeftCorner, bottomLeftCorner], {
-          opacity: 0,
-          duration: 0.2,
-          ease: 'power2.inOut'
-        }, '-=0.1');
-        
-        // Finally left border
-        tl.to(leftBorder, {
-          opacity: 0,
-          duration: 0.3,
-          ease: 'power2.inOut'
-        }, '-=0.1');
-      }
+      // Then top-right and bottom-right corners
+      tl.to([topRightCorner, bottomRightCorner], {
+        opacity: 1,
+        boxShadow: '0 0 15px rgba(0, 255, 255, 0.8), 0 0 30px rgba(0, 255, 255, 0.6)',
+        duration: 0.3,
+        ease: 'power2.inOut'
+      }, "-=0.1");
+    }
     } else if (allRefsAvailable) {
       // Hide all borders when not active - only if refs are available
       gsap.to([
@@ -271,7 +186,7 @@ const AnimatedBorder: React.FC<AnimatedBorderProps> = ({ startSide, isActive, re
         duration: 0.3
       });
     }
-  }, [isActive, startSide, isMounted, reverse]);
+  }, [isActive, startSide, isMounted]);
   
   if (!isMounted) {
     return null; // Return nothing during SSR

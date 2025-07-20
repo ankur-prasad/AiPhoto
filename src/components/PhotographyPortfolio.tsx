@@ -105,29 +105,25 @@ const PhotographyPortfolio: React.FC = () => {
       setTimeout(() => {
         setCurrentView('landing');
         
-        // Start reverse animations immediately after page switch
+        // Start reverse animations shortly after page switch
         setTimeout(() => {
-          // Start border reverse immediately
+          // Start border reverse first
           setBorderReverse(true);
           
-          // Start divider reverse 200ms after border starts
+          // Start divider reverse just 50ms after border starts
           setTimeout(() => {
             setShouldReverseDivider(true);
-          }, 200); // 200ms delay as requested
+          }, 50); // Very short delay after border starts
           
-        }, 50); // Very short delay to ensure page is switched
-        
-        // Delay turning off the transition until the reverse animations are well underway
-        setTimeout(() => {
           setIsTransitioning(false);
-        }, 300); // Allow time for animations to start before removing transition state
+        }, 100);
         
         // Clean up after animations complete
         setTimeout(() => {
           setShowBorder(false);
           setBorderReverse(false);
           setShouldReverseDivider(false);
-        }, 2000); // Reduced total time for faster cleanup
+        }, 3000); // Border (2000ms) + Divider (1000ms) + buffer
       }, 500); // Controlled fade transition
     } else {
       // Normal back behavior for gallery/globe views

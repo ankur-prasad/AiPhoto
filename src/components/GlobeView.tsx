@@ -87,7 +87,7 @@ const GlobeView: React.FC<GlobeViewProps> = ({
         <div className="absolute top-8 left-8 right-8 flex justify-between items-center">
           <button
             onClick={onBackClick}
-            className="p-3 px-6 rounded-full bg-white/10 backdrop-blur-sm hover:bg-white/20 transition-all duration-300 text-white"
+            className="p-3 px-6 rounded-full bg-white/10 backdrop-blur-sm hover:bg-white/20 transition-all duration-300 text-white cursor-pointer"
           >
             ← Back
           </button>
@@ -97,7 +97,7 @@ const GlobeView: React.FC<GlobeViewProps> = ({
               <h1 className="text-4xl font-bold text-white tracking-wider mr-6">PHOTOGRAPHY</h1>
               <button
                 onClick={onSwitchToGallery}
-                className="py-2 px-4 rounded-lg bg-white/10 backdrop-blur-sm hover:bg-white/20 transition-all duration-300 text-white flex items-center gap-2"
+                className="py-2 px-4 rounded-lg bg-white/10 backdrop-blur-sm hover:bg-white/20 transition-all duration-300 text-white flex items-center gap-2 cursor-pointer"
               >
                 <Grid3X3 size={18} />
                 <span>Switch to Gallery View</span>

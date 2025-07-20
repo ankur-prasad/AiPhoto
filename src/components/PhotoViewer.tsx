@@ -36,7 +36,7 @@ const PhotoViewer: React.FC<PhotoViewerProps> = ({
           <button
             onClick={onPrevious}
             disabled={!hasPrevious}
-            className={`p-3 rounded-full ${hasPrevious ? 'bg-white/10 hover:bg-white/20' : 'bg-white/5 cursor-not-allowed'} backdrop-blur-sm transition-all duration-300`}
+            className={`p-3 rounded-full ${hasPrevious ? 'bg-white/10 hover:bg-white/20 cursor-pointer' : 'bg-white/5 cursor-not-allowed'} backdrop-blur-sm transition-all duration-300`}
           >
             <ChevronLeft className="text-white w-6 h-6" />
           </button>
@@ -44,14 +44,14 @@ const PhotoViewer: React.FC<PhotoViewerProps> = ({
           <div className="flex space-x-4">
             <button
               onClick={() => setShowInfo(!showInfo)}
-              className="p-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-all duration-300"
+              className="p-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-all duration-300 cursor-pointer"
             >
               <Info className="text-white w-6 h-6" />
             </button>
             
             <button
               onClick={onClose}
-              className="p-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-all duration-300"
+              className="p-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-all duration-300 cursor-pointer"
             >
               <X className="text-white w-6 h-6" />
             </button>
@@ -60,7 +60,7 @@ const PhotoViewer: React.FC<PhotoViewerProps> = ({
           <button
             onClick={onNext}
             disabled={!hasNext}
-            className={`p-3 rounded-full ${hasNext ? 'bg-white/10 hover:bg-white/20' : 'bg-white/5 cursor-not-allowed'} backdrop-blur-sm transition-all duration-300`}
+            className={`p-3 rounded-full ${hasNext ? 'bg-white/10 hover:bg-white/20 cursor-pointer' : 'bg-white/5 cursor-not-allowed'} backdrop-blur-sm transition-all duration-300`}
           >
             <ChevronRight className="text-white w-6 h-6" />
           </button>
