@@ -34,9 +34,19 @@ const PhotographyPortfolio: React.FC = () => {
     setIsMounted(true);
   }, []);
 
+  // Reset reverse divider state when transitioning to non-landing views
+  useEffect(() => {
+    if (currentView !== 'landing') {
+      setShouldReverseDivider(false);
+    }
+  }, [currentView]);
+
   const handleEnterPhotography = () => {
-    // Track that right side (photography) was clicked
+    // Track that right side (photography) was clicked - but don't trigger reverse animation
     setLastClickedSide('right');
+    
+    // Reset reverse divider state to prevent unwanted reverse animations
+    setShouldReverseDivider(false);
     
     // First, only start the border animation without transitioning the view
     // Set border to start from left side
@@ -60,8 +70,11 @@ const PhotographyPortfolio: React.FC = () => {
   };
   
   const handleEnterAI = () => {
-    // Track that left side (AI) was clicked
+    // Track that left side (AI) was clicked - but don't trigger reverse animation
     setLastClickedSide('left');
+    
+    // Reset reverse divider state to prevent unwanted reverse animations
+    setShouldReverseDivider(false);
     
     // First, only start the border animation without transitioning the view
     // Set border to start from right side
@@ -97,7 +110,8 @@ const PhotographyPortfolio: React.FC = () => {
   };
 
   const handleBackClick = () => {
-    // If we're going back from selection to landing, play reverse animation
+    // Only trigger reverse animation when coming back from selection or AI views
+    // This ensures reverse animation only happens when the home button is clicked
     if (currentView === 'selection' || currentView === 'ai') {
       // Start transition and switch to landing page with fade
       setIsTransitioning(true);
@@ -106,23 +120,31 @@ const PhotographyPortfolio: React.FC = () => {
         setCurrentView('landing');
         
         // Start reverse animations shortly after page switch
-        setTimeout(() => {
-          // Start border reverse first
-          setBorderReverse(true);
-          
-          // Start divider reverse just 50ms after border starts
+        // Only if we have a valid lastClickedSide (from the previous forward navigation)
+        if (lastClickedSide) {
           setTimeout(() => {
-            setShouldReverseDivider(true);
-          }, 50); // Very short delay after border starts
-          
+            // Start border reverse first
+            setBorderReverse(true);
+            
+            // Start divider reverse just 50ms after border starts
+            setTimeout(() => {
+              setShouldReverseDivider(true);
+            }, 50); // Very short delay after border starts
+            
+            setIsTransitioning(false);
+          }, 100);
+        } else {
+          // No reverse animation needed, just finish transition
           setIsTransitioning(false);
-        }, 100);
+        }
         
         // Clean up after animations complete
         setTimeout(() => {
           setShowBorder(false);
           setBorderReverse(false);
           setShouldReverseDivider(false);
+          // Clear the lastClickedSide after reverse animation to prevent future unwanted triggers
+          setLastClickedSide(null);
         }, 3000); // Border (2000ms) + Divider (1000ms) + buffer
       }, 500); // Controlled fade transition
     } else {
@@ -181,7 +203,7 @@ const PhotographyPortfolio: React.FC = () => {
       
       {/* Animated border */}
       {/* Animated border that appears after the divider animation */}
-      <AnimatedBorder startSide={borderStartSide} isActive={showBorder} reverse={borderReverse} />
+      <AnimatedBorder startSide={borderStartSide} isActive={showBorder} />
       {/* Background atmospheric gradient */}
       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-purple-500/10 to-blue-400/20"></div>
       

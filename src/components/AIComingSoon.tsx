@@ -67,33 +67,28 @@ const AIComingSoon: React.FC<AIComingSoonProps> = ({ onBackClick, isTransitionin
       {/* Teardrop Home Button - extends from right border */}
       <button
         onClick={onBackClick}
-        className="fixed right-0 top-1/2 transform -translate-y-1/2 cursor-pointer group teardrop-button-right"
+        className="fixed right-0 top-1/2 transform -translate-y-1/2 z-50 group"
         style={{
-          width: '60px',
-          height: '40px',
-          background: 'linear-gradient(to left, rgba(255,255,255,0.1), rgba(255,255,255,0.15))',
+          width: '50px',
+          height: '100px',
+          background: 'rgba(255, 255, 255, 0.1)',
           backdropFilter: 'blur(10px)',
-          borderRadius: '20px 0 0 20px',
-          border: '1px solid rgba(255,255,255,0.2)',
+          borderRadius: '50px 0 0 50px',
+          border: '1px solid rgba(255, 255, 255, 0.2)',
           borderRight: 'none',
           transition: 'all 0.3s ease',
-          boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-          zIndex: 9999
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.background = 'linear-gradient(to left, rgba(255,255,255,0.15), rgba(255,255,255,0.25))';
-          e.currentTarget.style.width = '70px';
-          e.currentTarget.style.boxShadow = '0 6px 20px rgba(0,0,0,0.2)';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.background = 'linear-gradient(to left, rgba(255,255,255,0.1), rgba(255,255,255,0.15))';
-          e.currentTarget.style.width = '60px';
-          e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.2)',
         }}
       >
-        <div className="flex items-center justify-center w-full h-full">
-          <Home size={18} className="text-white mr-2" />
+        <div className="flex items-center justify-center w-full h-full pr-2">
+          <Home size={20} className="text-white group-hover:scale-110 transition-transform duration-200" />
         </div>
+        
+        {/* Hover effect overlay */}
+        <div 
+          className="absolute inset-0 bg-white/10 rounded-l-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+          style={{ borderRadius: '50px 0 0 50px' }}
+        />
       </button>
 
       {/* AI-themed background with grid and particles */}

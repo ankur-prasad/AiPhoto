@@ -153,9 +153,15 @@ const LandingPage: React.FC<LandingPageProps> = ({
   const reverseDividerAnimation = (side: 'left' | 'right') => {
     if (!dividerRef.current) return;
     
+    // Kill any existing animations first
+    gsap.killTweensOf(dividerRef.current);
+    gsap.killTweensOf('.left-side');
+    gsap.killTweensOf('.right-side');
+    
     // Ensure divider is visible and has enhanced glow during reverse animation
     dividerRef.current.style.animation = 'enhancedDividerGlow 1.5s infinite ease-in-out';
     dividerRef.current.style.opacity = '1';
+    dividerRef.current.style.visibility = 'visible';
     
     const tl = gsap.timeline({
       onComplete: () => {
@@ -171,9 +177,14 @@ const LandingPage: React.FC<LandingPageProps> = ({
           gsap.set(dividerRef.current, {
             left: '50%',
             transform: 'translateX(-50%)',
-            opacity: 1
+            opacity: 1,
+            visibility: 'visible'
           });
         }
+        
+        // Ensure both sides are properly reset
+        gsap.set('.left-side', { x: '0%', opacity: 1, width: '50%', paddingRight: '' });
+        gsap.set('.right-side', { x: '0%', opacity: 1, width: '50%', paddingLeft: '' });
       }
     });
     
@@ -191,6 +202,8 @@ const LandingPage: React.FC<LandingPageProps> = ({
       tl.to('.left-side', {
         x: '0%',
         opacity: 1,
+        width: '50%',
+        paddingRight: '',
         duration: 1, // Match forward animation duration
         ease: 'power2.inOut' // Same easing as divider
       }, 0); // Start at the same time as divider
@@ -198,6 +211,8 @@ const LandingPage: React.FC<LandingPageProps> = ({
       // Right side (visited) fades in when divider is almost centered
       tl.to('.right-side', {
         opacity: 1,
+        width: '50%',
+        paddingLeft: '',
         duration: 0.6,
         ease: 'power2.out'
       }, 0.7); // Start when divider is almost centered (adjusted for 1s duration)
@@ -207,6 +222,8 @@ const LandingPage: React.FC<LandingPageProps> = ({
       tl.to('.right-side', {
         x: '0%',
         opacity: 1,
+        width: '50%',
+        paddingLeft: '',
         duration: 1, // Match forward animation duration
         ease: 'power2.inOut' // Same easing as divider
       }, 0); // Start at the same time as divider
@@ -214,6 +231,8 @@ const LandingPage: React.FC<LandingPageProps> = ({
       // Left side (visited) fades in when divider is almost centered
       tl.to('.left-side', {
         opacity: 1,
+        width: '50%',
+        paddingRight: '',
         duration: 0.6,
         ease: 'power2.out'
       }, 0.7); // Start when divider is almost centered (adjusted for 1s duration)
@@ -223,12 +242,25 @@ const LandingPage: React.FC<LandingPageProps> = ({
   // Handle reverse divider animation
   useEffect(() => {
     if (shouldReverseDivider && lastClickedSide && dividerRef.current) {
+      // Kill any existing animations to prevent conflicts
+      gsap.killTweensOf(dividerRef.current);
+      gsap.killTweensOf('.left-side');
+      gsap.killTweensOf('.right-side');
+      
+      // Reset divider animation state
+      if (dividerRef.current) {
+        dividerRef.current.style.animation = 'none';
+        dividerRef.current.style.opacity = '1';
+        dividerRef.current.style.visibility = 'visible';
+      }
+      
       // Start with NO text visible and set initial positions for reverse animation
       if (lastClickedSide === 'right') {
         // Coming back from photography
         gsap.set(dividerRef.current, {
           left: '0%',
-          transform: 'translateX(0%)'
+          transform: 'translateX(0%)',
+          opacity: 1
         });
         // Set left side to come from off-screen left (reverse of going left)
         gsap.set('.left-side', { x: '-100%', opacity: 0 });
@@ -238,7 +270,8 @@ const LandingPage: React.FC<LandingPageProps> = ({
         // Coming back from AI
         gsap.set(dividerRef.current, {
           left: '100%',
-          transform: 'translateX(-100%)'
+          transform: 'translateX(-100%)',
+          opacity: 1
         });
         // Set right side to come from off-screen right (reverse of going right)
         gsap.set('.right-side', { x: '100%', opacity: 0 });
@@ -250,6 +283,27 @@ const LandingPage: React.FC<LandingPageProps> = ({
       reverseDividerAnimation(lastClickedSide);
     }
   }, [shouldReverseDivider, lastClickedSide]);
+  
+  // Cleanup effect to prevent animation conflicts
+  useEffect(() => {
+    return () => {
+      // Kill all animations on unmount
+      if (dividerRef.current) {
+        gsap.killTweensOf(dividerRef.current);
+        gsap.killTweensOf('.left-side');
+        gsap.killTweensOf('.right-side');
+      }
+    };
+  }, []);
+  
+  // Reset animations when not in reverse mode
+  useEffect(() => {
+    if (!shouldReverseDivider && dividerRef.current) {
+      // Ensure divider is properly reset when not reversing
+      dividerRef.current.style.opacity = '1';
+      dividerRef.current.style.visibility = 'visible';
+    }
+  }, [shouldReverseDivider]);
   
   // Helper functions for hover handlers that respect clicked state
   const handleRightHover = () => {
