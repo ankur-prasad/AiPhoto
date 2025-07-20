@@ -1,25 +1,46 @@
 "use client";
 
 import React from 'react';
-import { Globe, Grid3X3 } from 'lucide-react';
+import { Globe, Grid3X3, Home } from 'lucide-react';
 
 interface ViewSelectionProps {
   onSelectGallery: () => void;
   onSelectGlobe: () => void;
+  onBackClick: () => void;
   isTransitioning: boolean;
 }
 
 const ViewSelection: React.FC<ViewSelectionProps> = ({ 
   onSelectGallery, 
   onSelectGlobe,
+  onBackClick,
   isTransitioning 
 }) => {
   return (
-    <div className={`h-full w-full flex flex-col transition-opacity duration-1000 ${isTransitioning ? 'opacity-0' : 'opacity-100'}`}>
+    <div className={`h-full w-full flex flex-col transition-opacity duration-1000 ${isTransitioning ? 'opacity-0' : 'opacity-100'} relative`}>
+      {/* Teardrop back button integrated with left border */}
+      <div className="absolute left-0 top-1/2 transform -translate-y-1/2 z-20">
+        <button
+          onClick={onBackClick}
+          className="relative w-12 h-16 group"
+        >
+          {/* Teardrop shape - uniform border and matching colors */}
+          <div className="absolute inset-0 bg-cyan-400/80 border-2 border-cyan-400/40 rounded-r-full hover:bg-cyan-300/80 hover:border-cyan-300/50 transition-all duration-300 shadow-[0_0_15px_rgba(0,255,255,0.3)] backdrop-blur-sm"></div>
+          {/* Home icon */}
+          <div className="absolute inset-0 flex items-center justify-center pl-1">
+            <Home size={14} className="text-white group-hover:text-cyan-100 transition-colors duration-300" strokeWidth={1.5} />
+          </div>
+        </button>
+      </div>
+
       {/* Header */}
-      <div className="py-6 px-10">
-        <h1 className="text-5xl font-bold text-white tracking-wider">PHOTOGRAPHY</h1>
-        <p className="text-white/60 mt-2 tracking-wide">Select your preferred viewing experience</p>
+      <div className="py-6 px-10 flex items-center justify-between">
+        <div className="flex items-center space-x-6 ml-12">
+          <div>
+            <h1 className="text-5xl font-bold text-white tracking-wider">PHOTOGRAPHY</h1>
+            <p className="text-white/60 mt-2 tracking-wide">Select your preferred viewing experience</p>
+          </div>
+        </div>
       </div>
       
       {/* View Selection */}

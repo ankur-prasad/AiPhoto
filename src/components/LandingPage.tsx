@@ -7,12 +7,16 @@ interface LandingPageProps {
   onEnterGlobe: () => void;
   isTransitioning: boolean;
   onAIClick?: () => void;
+  shouldReverseDivider?: boolean;
+  lastClickedSide?: 'left' | 'right' | null;
 }
 
 const LandingPage: React.FC<LandingPageProps> = ({ 
   onEnterGlobe, 
   isTransitioning,
-  onAIClick = () => {} // Default empty function if not provided
+  onAIClick = () => {}, // Default empty function if not provided
+  shouldReverseDivider = false,
+  lastClickedSide = null
 }) => {
   const [isRightHovered, setIsRightHovered] = useState(false);
   const [isLeftHovered, setIsLeftHovered] = useState(false);
@@ -28,6 +32,108 @@ const LandingPage: React.FC<LandingPageProps> = ({
   useEffect(() => {
     setIsMounted(true);
   }, []);
+
+  // Reverse animation function
+  const reverseDividerAnimation = (side: 'left' | 'right') => {
+    if (!dividerRef.current) return;
+    
+    // Ensure divider is visible and has enhanced glow during reverse animation
+    dividerRef.current.style.animation = 'enhancedDividerGlow 1.5s infinite ease-in-out';
+    dividerRef.current.style.opacity = '1';
+    
+    const tl = gsap.timeline({
+      onComplete: () => {
+        // Reset all states after reverse animation completes
+        setRightClicked(false);
+        setLeftClicked(false);
+        setIsRightHovered(false);
+        setIsLeftHovered(false);
+        
+        // Restore original pulsing animation and center position
+        if (dividerRef.current) {
+          dividerRef.current.style.animation = 'dividerGlow 3s infinite ease-in-out';
+          gsap.set(dividerRef.current, {
+            left: '50%',
+            transform: 'translateX(-50%)',
+            opacity: 1
+          });
+        }
+      }
+    });
+    
+    // Animate the divider back to center (match forward animation timing)
+    tl.to(dividerRef.current, {
+      left: '50%',
+      transform: 'translateX(-50%)',
+      duration: 1, // Match forward animation duration
+      ease: 'power2.inOut',
+      opacity: 1
+    });
+    
+    if (side === 'right') {
+      // Coming back from photography - left side slides in WITH the divider movement
+      tl.to('.left-side', {
+        x: '0%',
+        opacity: 1,
+        duration: 1, // Match forward animation duration
+        ease: 'power2.inOut' // Same easing as divider
+      }, 0); // Start at the same time as divider
+      
+      // Right side (visited) fades in when divider is almost centered
+      tl.to('.right-side', {
+        opacity: 1,
+        duration: 0.6,
+        ease: 'power2.out'
+      }, 0.7); // Start when divider is almost centered (adjusted for 1s duration)
+      
+    } else {
+      // Coming back from AI - right side slides in WITH the divider movement
+      tl.to('.right-side', {
+        x: '0%',
+        opacity: 1,
+        duration: 1, // Match forward animation duration
+        ease: 'power2.inOut' // Same easing as divider
+      }, 0); // Start at the same time as divider
+      
+      // Left side (visited) fades in when divider is almost centered
+      tl.to('.left-side', {
+        opacity: 1,
+        duration: 0.6,
+        ease: 'power2.out'
+      }, 0.7); // Start when divider is almost centered (adjusted for 1s duration)
+    }
+  };
+
+  // Handle reverse divider animation
+  useEffect(() => {
+    if (shouldReverseDivider && lastClickedSide && dividerRef.current) {
+      // Start with NO text visible and set initial positions for reverse animation
+      if (lastClickedSide === 'right') {
+        // Coming back from photography
+        gsap.set(dividerRef.current, {
+          left: '0%',
+          transform: 'translateX(0%)'
+        });
+        // Set left side to come from off-screen left (reverse of going left)
+        gsap.set('.left-side', { x: '-100%', opacity: 0 });
+        // Right side starts invisible but in position
+        gsap.set('.right-side', { x: '0%', opacity: 0 });
+      } else {
+        // Coming back from AI
+        gsap.set(dividerRef.current, {
+          left: '100%',
+          transform: 'translateX(-100%)'
+        });
+        // Set right side to come from off-screen right (reverse of going right)
+        gsap.set('.right-side', { x: '100%', opacity: 0 });
+        // Left side starts invisible but in position
+        gsap.set('.left-side', { x: '0%', opacity: 0 });
+      }
+      
+      // Start the reverse animation immediately
+      reverseDividerAnimation(lastClickedSide);
+    }
+  }, [shouldReverseDivider, lastClickedSide]);
   
   // Helper functions for hover handlers that respect clicked state
   const handleRightHover = () => {

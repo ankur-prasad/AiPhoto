@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Home } from 'lucide-react';
 
 interface AIComingSoonProps {
   onBackClick: () => void;
@@ -63,6 +64,21 @@ const AIComingSoon: React.FC<AIComingSoonProps> = ({ onBackClick, isTransitionin
   
   return (
     <div className={`h-full w-full flex flex-col items-center justify-center relative transition-opacity duration-1000 ${isTransitioning ? 'opacity-0' : 'opacity-100'}`}>
+      {/* Teardrop back button integrated with right border */}
+      <div className="absolute right-0 top-1/2 transform -translate-y-1/2 z-20">
+        <button
+          onClick={onBackClick}
+          className="relative w-12 h-16 group"
+        >
+          {/* Teardrop shape - uniform border and matching colors */}
+          <div className="absolute inset-0 bg-cyan-400/80 border-2 border-cyan-400/40 rounded-l-full hover:bg-cyan-300/80 hover:border-cyan-300/50 transition-all duration-300 shadow-[0_0_15px_rgba(0,255,255,0.3)] backdrop-blur-sm"></div>
+          {/* Home icon */}
+          <div className="absolute inset-0 flex items-center justify-center pr-1">
+            <Home size={14} className="text-white group-hover:text-cyan-100 transition-colors duration-300" strokeWidth={1.5} />
+          </div>
+        </button>
+      </div>
+
       {/* AI-themed background with grid and particles */}
       <div className="absolute inset-0 overflow-hidden">
         {/* Grid lines */}
@@ -82,14 +98,6 @@ const AIComingSoon: React.FC<AIComingSoonProps> = ({ onBackClick, isTransitionin
           <span className="inline-block w-1 h-8 bg-white/70 ml-1 align-middle animate-blink"></span>
         </h2>
       </div>
-      
-      {/* Back button - moved to top right with arrow facing right */}
-      <button
-        onClick={onBackClick}
-        className="absolute top-8 right-8 p-3 px-6 rounded-full bg-white/10 backdrop-blur-sm hover:bg-white/20 transition-all duration-300 text-white z-10"
-      >
-        Back Home →
-      </button>
     </div>
   );
 };

@@ -25,6 +25,9 @@ const PhotographyPortfolio: React.FC = () => {
   const [isMounted, setIsMounted] = useState(false);
   const [showBorder, setShowBorder] = useState(false);
   const [borderStartSide, setBorderStartSide] = useState<'left' | 'right'>('right');
+  const [borderReverse, setBorderReverse] = useState(false);
+  const [shouldReverseDivider, setShouldReverseDivider] = useState(false);
+  const [lastClickedSide, setLastClickedSide] = useState<'left' | 'right' | null>(null);
   
   // Handle client-side only state
   useEffect(() => {
@@ -32,6 +35,9 @@ const PhotographyPortfolio: React.FC = () => {
   }, []);
 
   const handleEnterPhotography = () => {
+    // Track that right side (photography) was clicked
+    setLastClickedSide('right');
+    
     // First, only start the border animation without transitioning the view
     // Set border to start from left side
     setBorderStartSide('left');
@@ -54,6 +60,9 @@ const PhotographyPortfolio: React.FC = () => {
   };
   
   const handleEnterAI = () => {
+    // Track that left side (AI) was clicked
+    setLastClickedSide('left');
+    
     // First, only start the border animation without transitioning the view
     // Set border to start from right side
     setBorderStartSide('right');
@@ -76,34 +85,64 @@ const PhotographyPortfolio: React.FC = () => {
   };
 
   const handleLocationClick = (location: Location) => {
-    setSelectedLocation(location);
-    // We'll keep this open until user closes it in the gallery view
-    // For globe view, we can add a timeout to auto-close
+    // Only show traveling screen for globe view, not gallery view
     if (currentView === 'globe') {
+      setSelectedLocation(location);
+      // Auto-close after 3 seconds in globe view
       setTimeout(() => {
         setSelectedLocation(null);
       }, 3000);
     }
+    // For gallery view, don't set selectedLocation as it has its own photo viewer
   };
 
   const handleBackClick = () => {
-    setIsTransitioning(true);
-    
-    setTimeout(() => {
-      // If in gallery or globe view, go back to selection screen
-      if (currentView === 'gallery' || currentView === 'globe') {
-        setCurrentView('selection');
-      } else {
-        // Otherwise go back to landing and hide border
-        setShowBorder(false);
-        setCurrentView('landing');
-      }
+    // If we're going back from selection to landing, play reverse animation
+    if (currentView === 'selection' || currentView === 'ai') {
+      // Start transition and switch to landing page with fade
+      setIsTransitioning(true);
       
-      // Allow a brief moment for the transition to start before removing the transition state
       setTimeout(() => {
-        setIsTransitioning(false);
-      }, 100);
-    }, 1000);
+        setCurrentView('landing');
+        
+        // Start reverse animations immediately after page switch
+        setTimeout(() => {
+          // Start border reverse immediately
+          setBorderReverse(true);
+          
+          // Start divider reverse 200ms after border starts
+          setTimeout(() => {
+            setShouldReverseDivider(true);
+          }, 200); // 200ms delay as requested
+          
+        }, 50); // Very short delay to ensure page is switched
+        
+        // Delay turning off the transition until the reverse animations are well underway
+        setTimeout(() => {
+          setIsTransitioning(false);
+        }, 300); // Allow time for animations to start before removing transition state
+        
+        // Clean up after animations complete
+        setTimeout(() => {
+          setShowBorder(false);
+          setBorderReverse(false);
+          setShouldReverseDivider(false);
+        }, 2000); // Reduced total time for faster cleanup
+      }, 500); // Controlled fade transition
+    } else {
+      // Normal back behavior for gallery/globe views
+      setIsTransitioning(true);
+      
+      setTimeout(() => {
+        if (currentView === 'gallery' || currentView === 'globe') {
+          setCurrentView('selection');
+        }
+        
+        setTimeout(() => {
+          setIsTransitioning(false);
+        }, 100);
+      }, 1000);
+    }
   };
   
   const handleSelectGallery = () => {
@@ -146,7 +185,7 @@ const PhotographyPortfolio: React.FC = () => {
       
       {/* Animated border */}
       {/* Animated border that appears after the divider animation */}
-      <AnimatedBorder startSide={borderStartSide} isActive={showBorder} />
+      <AnimatedBorder startSide={borderStartSide} isActive={showBorder} reverse={borderReverse} />
       {/* Background atmospheric gradient */}
       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-purple-500/10 to-blue-400/20"></div>
       
@@ -161,7 +200,9 @@ const PhotographyPortfolio: React.FC = () => {
             <LandingPage 
               onEnterGlobe={handleEnterPhotography} 
               onAIClick={handleEnterAI}
-              isTransitioning={isTransitioning} 
+              isTransitioning={isTransitioning}
+              shouldReverseDivider={shouldReverseDivider}
+              lastClickedSide={lastClickedSide}
             />
           )}
           
@@ -169,6 +210,7 @@ const PhotographyPortfolio: React.FC = () => {
             <ViewSelection
               onSelectGallery={handleSelectGallery}
               onSelectGlobe={handleSelectGlobe}
+              onBackClick={handleBackClick}
               isTransitioning={isTransitioning}
             />
           )}
@@ -202,6 +244,27 @@ const PhotographyPortfolio: React.FC = () => {
       {/* Loading/Transition overlay when needed */}
       {selectedLocation && (
         <div className="absolute inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
+          {/* Close button */}
+          <button
+            onClick={() => setSelectedLocation(null)}
+            className="absolute top-8 right-8 z-60 w-12 h-12 bg-white/10 backdrop-blur-md rounded-full border border-white/20 flex items-center justify-center hover:bg-white/20 transition-all duration-300 group"
+            aria-label="Close"
+          >
+            <svg 
+              className="w-6 h-6 text-white group-hover:scale-110 transition-transform duration-200" 
+              fill="none" 
+              stroke="currentColor" 
+              viewBox="0 0 24 24"
+            >
+              <path 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                strokeWidth={2} 
+                d="M6 18L18 6M6 6l12 12" 
+              />
+            </svg>
+          </button>
+          
           <div className="text-white text-2xl font-bold tracking-wide">
             Traveling to {selectedLocation.name}...
           </div>
