@@ -54,7 +54,7 @@ const LoadingExperience: React.FC<LoadingExperienceProps> = ({
             <div className="flex flex-col items-end">
               <div className="relative h-[1.1em] mb-8">
                 <div className="relative w-[8rem] h-[1.1em]">
-                  <h1 className={`text-7xl font-bold text-white tracking-wider font-sans absolute top-0 right-0 transition-all duration-1500 ${
+                  <h1 className={`text-7xl font-bold text-white tracking-wider font-sans absolute top-0 right-0 transition-all duration-1500 delay-200 ${
                     enterVisible ? 'opacity-100 transform translate-y-0' : 'opacity-0 transform translate-y-4'
                   }`}>
                     ANKUR
@@ -65,6 +65,14 @@ const LoadingExperience: React.FC<LoadingExperienceProps> = ({
           </div>
         </div>
 
+        {/* WELCOME TO text centered like DISCOVER */}
+        <div className={`absolute left-1/2 top-1/2 -translate-x-1/2 text-center transition-all duration-1500 z-15 ${
+          enterVisible ? 'opacity-100' : 'opacity-0'
+        }`}
+        style={{ marginTop: '-80px' }}
+        >
+          <p className="text-3xl text-white/70 tracking-wider whitespace-nowrap">WELCOME TO</p>
+        </div>
 
         {/* Enter button positioned below ANKUR PRASAD */}
         <div className={`absolute left-1/2 top-1/2 -translate-x-1/2 text-center transition-all duration-1500 z-[100] ${
