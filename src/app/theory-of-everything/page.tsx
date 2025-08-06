@@ -29,7 +29,7 @@ export default function TheoryOfEverythingPage() {
           </h2>
           <div className="text-purple-200 text-sm space-y-2">
             <p>
-              This visualization incorporates insights from the CIA's Gateway Process research 
+              This visualization incorporates insights from the CIA&apos;s Gateway Process research 
               into consciousness and reality perception, combined with your personal mind map 
               of 351 concepts spanning quantum physics to cosmic awareness.
             </p>
