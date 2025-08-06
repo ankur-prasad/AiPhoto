@@ -1,0 +1,157 @@
+Here's a comprehensive prompt for your VS Code copilot:
+
+```
+# Interactive Photography Portfolio Website - Project Instructions
+
+## Project Overview
+Build a modern, interactive photography portfolio for Ankur Prasad with a Google Earth-style zoom transition from landing page to globe view to individual photos.
+
+## Tech Stack
+- Next.js 14 with TypeScript
+- React with hooks
+- Three.js + React Three Fiber for 3D globe
+- GSAP for animations
+- Tailwind CSS for styling
+- Framer Motion for micro-interactions
+- Mapbox GL JS for earth data (future upgrade)
+
+## Project Structure
+```
+src/
+├── components/
+│   ├── LandingPage.tsx
+│   ├── GlobeView.tsx
+│   ├── LocationList.tsx
+│   ├── PhotoViewer.tsx
+│   └── ui/
+├── hooks/
+│   ├── useGlobeControls.ts
+│   └── usePhotoTransition.ts
+├── data/
+│   ├── locations.ts
+│   └── photos.ts
+├── utils/
+│   └── animations.ts
+└── styles/
+    └── globals.css
+```
+
+## User Flow & UI Requirements
+
+### Landing Page
+1. **Split Layout**: Vertical translucent glass divider in center
+2. **Left Side**: Large bold text "ANKUR" (right-aligned)
+3. **Right Side**: 
+   - Text "PRASAD" that smoothly transitions to "PHOTOGRAPHY" on hover
+   - Earth horizon peeking from bottom-right with atmospheric gradient layers
+   - Small clickable arrow near earth horizon
+4. **Styling**: Dark gradient background (slate-900 to purple-900), glassy/translucent aesthetic
+5. **Interactions**: 
+   - Hover "PRASAD" → smooth text change to "PHOTOGRAPHY" 
+   - Click "PHOTOGRAPHY" text OR arrow → transition to globe view
+
+### Globe View Transition
+1. **Animation**: Split line moves left, right side expands for globe
+2. **Left Panel**: Location list (width: 320px), glass morphism background
+3. **Right Panel**: Interactive 3D globe taking remaining space
+
+### Globe View Features
+1. **3D Earth**: Stylized artistic version initially, satellite upgrade later
+2. **Interactivity**: Click-drag to rotate, scroll to zoom
+3. **Location Markers**: 50-100 glowing cyan dots on globe
+4. **Location List**: Left sidebar with clickable location names
+5. **Photo Transition**: Globe zooms/tilts to location, photo overlays with smooth transition
+
+## Key Animations & Effects
+1. **Text Transition**: 700ms ease-out, opacity + transform
+2. **Split Animation**: 1000ms ease-out when entering globe
+3. **Globe Rotation**: Smooth inertia-based controls
+4. **Photo Zoom**: Earth → location → photo overlay (2-3 second transition)
+5. **Hover Effects**: Subtle glows, transforms, backdrop blur changes
+
+## Component Requirements
+
+### LandingPage.tsx
+- Split layout with glass divider
+- Text hover animations
+- Earth horizon with atmospheric layers
+- Transition triggers to globe view
+
+### GlobeView.tsx
+- Three.js scene setup
+- Earth sphere with textures
+- Orbital controls
+- Location marker system
+- Photo transition system
+
+### LocationList.tsx
+- Scrollable sidebar
+- Glass morphism styling
+- Click handlers for globe navigation
+- Search/filter functionality (future)
+
+### PhotoViewer.tsx
+- Full-screen photo overlay
+- Smooth enter/exit animations
+- Photo metadata display
+- Navigation between photos
+- Back to globe functionality
+
+## Data Structure
+```typescript
+interface Location {
+  id: string;
+  name: string;
+  coordinates: [number, number]; // [lat, lng]
+  photos: Photo[];
+}
+
+interface Photo {
+  id: string;
+  url: string;
+  title: string;
+  description?: string;
+  captureDate: string;
+  camera?: string;
+  settings?: string;
+}
+```
+
+## Implementation Priority
+1. Landing page with animations ✓
+2. Globe view transition and layout
+3. Basic 3D globe with Three.js
+4. Location markers and interactions
+5. Photo zoom transitions
+6. Location list functionality
+7. Photo viewer overlay
+8. Performance optimizations
+9. Mobile responsiveness
+10. Satellite imagery upgrade
+
+## Styling Guidelines
+- Modern glass morphism aesthetic
+- Dark theme with gradient backgrounds
+- Translucent elements with backdrop blur
+- Cyan/blue accent colors for interactive elements
+- Smooth transitions (300-1000ms)
+- Subtle hover effects and micro-animations
+
+## Performance Considerations
+- Lazy load photos and 3D assets
+- Optimize globe geometry for 50-100 markers
+- Use React.memo for expensive components
+- Implement smooth FPS animations (60fps target)
+- Progressive image loading
+- Efficient Three.js scene management
+
+## Browser Support
+- Modern browsers with WebGL support
+- Graceful degradation for older browsers
+- Mobile-responsive design
+- Touch gesture support for globe interaction
+
+Start with the landing page component and globe view layout, then progressively add Three.js functionality and photo transitions.
+```
+
+This prompt gives your copilot everything needed to understand the project scope, technical requirements, and implementation details!

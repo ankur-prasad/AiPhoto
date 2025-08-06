@@ -30,7 +30,7 @@ interface KnowledgeMapStore extends KnowledgeMapState {
 export const useKnowledgeMapStore = create<KnowledgeMapStore>((set, get) => ({
   // Initial state
   nodes: new Map(),
-  current_scale: Scale.COLLECTIVE_CONSCIOUSNESS,
+  current_scale: Scale.PHYSICAL_REALITY,
   view_mode: 'all',
   selected_node: null,
   conversation_history: [],
@@ -164,7 +164,7 @@ export const useKnowledgeMapStore = create<KnowledgeMapStore>((set, get) => ({
         const data = JSON.parse(saved)
         set({
           nodes: new Map(data.nodes || []),
-          current_scale: data.current_scale || Scale.COLLECTIVE_CONSCIOUSNESS,
+          current_scale: data.current_scale || Scale.PHYSICAL_REALITY,
           view_mode: data.view_mode || 'all',
           selected_node: data.selected_node || null,
           conversation_history: data.conversation_history || [],

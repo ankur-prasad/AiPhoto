@@ -16,6 +16,7 @@ interface LandingPageProps {
   onGoHome?: () => void;
   onGoPhotography?: () => void;
   onGoAI?: () => void;
+  onGoTheoryOfEverything?: () => void;
 }
 
 const LandingPage: React.FC<LandingPageProps> = ({ 
@@ -29,7 +30,8 @@ const LandingPage: React.FC<LandingPageProps> = ({
   currentView = 'landing',
   onGoHome = () => {},
   onGoPhotography = () => {},
-  onGoAI = () => {}
+  onGoAI = () => {},
+  onGoTheoryOfEverything = () => {}
 }) => {
   const [isRightHovered, setIsRightHovered] = useState(false);
   const [isLeftHovered, setIsLeftHovered] = useState(false);
@@ -646,8 +648,11 @@ const LandingPage: React.FC<LandingPageProps> = ({
                 <div className="flex flex-col space-y-6 text-white opacity-0 animate-fade-in pointer-events-auto" style={{ animationDelay: '1.8s', animationFillMode: 'forwards' }}>
                   <button
                     onClick={() => {
-                      setIsNavOpen(false);
-                      setTimeout(() => onGoHome(), 100);
+                      if (isNavOpen) {
+                        // Just close the nav and navigate immediately 
+                        setIsNavOpen(false);
+                        setTimeout(() => onGoHome(), 50);
+                      }
                     }}
                     className="px-8 py-4 text-xl font-semibold bg-white text-black hover:bg-white/90 rounded-lg transition-all duration-300 border border-white hover:scale-105"
                   >
@@ -656,8 +661,11 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   
                   <button
                     onClick={() => {
-                      setIsNavOpen(false);
-                      setTimeout(() => onGoPhotography(), 100);
+                      if (isNavOpen) {
+                        // Just close the nav and navigate immediately
+                        setIsNavOpen(false);
+                        setTimeout(() => onGoPhotography(), 50);
+                      }
                     }}
                     className="px-8 py-4 text-xl font-semibold bg-white text-black hover:bg-white/90 rounded-lg transition-all duration-300 border border-white hover:scale-105"
                   >
@@ -666,12 +674,28 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   
                   <button
                     onClick={() => {
-                      setIsNavOpen(false);
-                      setTimeout(() => onGoAI(), 100);
+                      if (isNavOpen) {
+                        // Just close the nav and navigate immediately
+                        setIsNavOpen(false);
+                        setTimeout(() => onGoAI(), 50);
+                      }
                     }}
                     className="px-8 py-4 text-xl font-semibold bg-white text-black hover:bg-white/90 rounded-lg transition-all duration-300 border border-white hover:scale-105"
                   >
                     🤖 AI Projects
+                  </button>
+                  
+                  <button
+                    onClick={() => {
+                      if (isNavOpen) {
+                        // Just close the nav and navigate immediately
+                        setIsNavOpen(false);
+                        setTimeout(() => onGoTheoryOfEverything(), 50);
+                      }
+                    }}
+                    className="px-8 py-4 text-xl font-semibold bg-white text-black hover:bg-white/90 rounded-lg transition-all duration-300 border border-white hover:scale-105"
+                  >
+                    🌌 Theory of Everything
                   </button>
                 </div>
               </div>

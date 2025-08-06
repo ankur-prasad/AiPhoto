@@ -268,6 +268,13 @@ const PhotographyPortfolio: React.FC = () => {
     }
   };
 
+  const handleNavGoTheoryOfEverything = () => {
+    // Navigate to the Theory of Everything page
+    if (typeof window !== 'undefined') {
+      window.location.href = '/theory-of-everything';
+    }
+  };
+
   return (
     <div className="h-screen w-full overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative">
       {/* Custom cursor is now in the layout */}
@@ -293,6 +300,7 @@ const PhotographyPortfolio: React.FC = () => {
             onGoHome={handleNavGoHome}
             onGoPhotography={handleNavGoPhotography}
             onGoAI={handleNavGoAI}
+            onGoTheoryOfEverything={handleNavGoTheoryOfEverything}
             currentView={currentView}
             isTransitioning={isTransitioning && currentView !== 'landing'}
             shouldReverseDivider={shouldReverseDivider}

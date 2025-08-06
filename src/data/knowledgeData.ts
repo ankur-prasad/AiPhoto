@@ -610,3 +610,11 @@ export const ENHANCED_INITIAL_NODES: KnowledgeNode[] = [
     position: { x: 1300, y: 1000 }
   }
 ]
+
+export function createNodeMap(nodes: KnowledgeNode[]): Map<string, KnowledgeNode> {
+  const nodeMap = new Map<string, KnowledgeNode>()
+  nodes.forEach(node => {
+    nodeMap.set(node.id, node)
+  })
+  return nodeMap
+}
