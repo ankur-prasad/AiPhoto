@@ -13,14 +13,18 @@ const LoadingExperience: React.FC<LoadingExperienceProps> = ({
 }) => {
   const [enterVisible, setEnterVisible] = useState(false)
   const [isExiting, setIsExiting] = useState(false)
+  const [triggerZoom, setTriggerZoom] = useState(false)
   
   // Handle loading completion
   const handleEnter = useCallback(() => {
-    setIsExiting(true)
-    // Smooth fade out before calling completion
+    setTriggerZoom(true)
+    // Wait for zoom animation + dot-to-divider animation to complete
     setTimeout(() => {
-      onLoadingComplete()
-    }, 800)
+      setIsExiting(true)
+      setTimeout(() => {
+        onLoadingComplete()
+      }, 500)
+    }, 7000) // 6s zoom + 1s dot-to-divider animation
   }, [onLoadingComplete])
   
   // Auto-show enter button after animation loads
@@ -43,7 +47,7 @@ const LoadingExperience: React.FC<LoadingExperienceProps> = ({
       
       {/* Spiral Animation Background */}
       <div className="absolute inset-0 pointer-events-none">
-        <SpiralAnimation />
+        <SpiralAnimation triggerZoom={triggerZoom} />
       </div>
       
       {/* Layout matching LandingPage exactly */}

@@ -22,12 +22,17 @@ class Vector3D {
 // 动画控制器
 class AnimationController {
     private timeline: gsap.core.Timeline
+    private zoomTimeline: gsap.core.Timeline | null = null
     private time = 0
+    private isInteractive = false
+    private interactiveStrength = 0 // Fade in interactive mode
     private canvas: HTMLCanvasElement
     private ctx: CanvasRenderingContext2D
     private dpr: number
     private size: number
     private stars: Star[] = []
+    private mouseX: number = 0
+    private mouseY: number = 0
     
     // 常量
     private readonly changeEventTime = 0.32
@@ -43,12 +48,15 @@ class AnimationController {
         this.ctx = ctx
         this.dpr = dpr
         this.size = size
-        this.timeline = gsap.timeline({ repeat: -1 })
+        this.timeline = gsap.timeline({ paused: true })
         
         // 初始化
         this.setupRandomGenerator()
         this.createStars()
-        this.setupTimeline()
+        this.setupInitialTimeline()
+        this.setupZoomTimeline()
+        // Start the initial spiral drawing
+        this.playInitialSpiral()
     }
     
     // 设置随机数生成器
@@ -74,15 +82,102 @@ class AnimationController {
         }
     }
     
-    // 设置动画时间线
-    private setupTimeline() {
+    // Setup initial spiral drawing timeline
+    private setupInitialTimeline() {
         this.timeline
             .to(this, {
-                time: 1,
-                duration: 15,
-                repeat: -1,
+                time: this.changeEventTime + 0.15, // Draw most of spiral
+                duration: 5, // Main drawing time
                 ease: "none",
                 onUpdate: () => this.render()
+            })
+            .to(this, {
+                time: this.changeEventTime + 0.25, // Final fade
+                duration: 2, // Slower fade to stop
+                ease: "power2.out", // Smooth easing to stop
+                onUpdate: () => this.render(),
+                onComplete: () => {
+                    this.isInteractive = true // Enable mouse interaction
+                    this.fadeInInteractive()
+                    this.startInteractiveLoop()
+                }
+            })
+    }
+
+    // Setup zoom timeline (separate)
+    private setupZoomTimeline() {
+        this.zoomTimeline = gsap.timeline({ paused: true })
+            .to(this, {
+                time: 1,
+                duration: 6, // Zoom duration
+                ease: "none",
+                onUpdate: () => this.render(),
+                onStart: () => {
+                    this.isInteractive = false // Disable interaction during zoom
+                }
+            })
+            .call(() => {
+                // After zoom completes, draw the final center dot expanding to divider
+                this.drawFinalDotToDivider()
+            })
+    }
+
+    // Fade in interactive mode smoothly
+    private fadeInInteractive() {
+        gsap.to(this, {
+            interactiveStrength: 1,
+            duration: 2, // 2 seconds to fade in interaction
+            ease: "power2.out"
+        })
+    }
+
+    // Start interactive animation loop
+    private startInteractiveLoop() {
+        const animate = () => {
+            if (this.isInteractive) {
+                this.render()
+                requestAnimationFrame(animate)
+            }
+        }
+        animate()
+    }
+
+    // Draw final dot expanding to divider
+    private drawFinalDotToDivider() {
+        const centerX = this.size / 2
+        const centerY = this.size / 2
+        
+        // Create an object to animate
+        const dotProps = {
+            width: 4,
+            height: 4,
+            alpha: 1
+        }
+
+        const expandTimeline = gsap.timeline()
+            .to(dotProps, {
+                width: 8, // Final divider width
+                height: this.size, // Full screen height
+                alpha: 0.7, // Divider opacity
+                duration: 1,
+                ease: "power2.out",
+                onUpdate: () => {
+                    // Clear canvas and draw expanding divider
+                    this.ctx.fillStyle = 'black'
+                    this.ctx.fillRect(0, 0, this.size, this.size)
+                    
+                    // Draw the expanding divider
+                    this.ctx.fillStyle = `rgba(255, 255, 255, ${dotProps.alpha})`
+                    this.ctx.fillRect(
+                        centerX - dotProps.width / 2, 
+                        centerY - dotProps.height / 2, 
+                        dotProps.width, 
+                        dotProps.height
+                    )
+                },
+                onComplete: () => {
+                    // Animation complete - ready for landing page
+                }
             })
     }
     
@@ -121,9 +216,9 @@ class AnimationController {
     public spiralPath(p: number): Vector2D {
         p = this.constrain(1.2 * p, 0, 1)
         p = this.ease(p, 1.8)
-        const numberOfSpiralTurns = 6
+        const numberOfSpiralTurns = 8 // More turns for longer spiral
         const theta = 2 * Math.PI * numberOfSpiralTurns * Math.sqrt(p)
-        const r = 170 * Math.sqrt(p)
+        const r = Math.min(this.size * 0.3, 400) * Math.sqrt(p) // Scale with screen size
         
         return new Vector2D(
             r * Math.cos(theta),
@@ -243,6 +338,39 @@ class AnimationController {
         }
     }
     
+    // Start playing the initial spiral drawing
+    private playInitialSpiral() {
+        this.timeline.play()
+    }
+
+    // Start zoom effect
+    public startZoom() {
+        if (this.zoomTimeline) {
+            this.zoomTimeline.play()
+        }
+    }
+
+    // Update mouse position for interaction
+    public updateMousePosition(mouseX: number, mouseY: number, canvas: HTMLCanvasElement) {
+        // Get canvas bounds and convert screen coordinates to canvas coordinates
+        const rect = canvas.getBoundingClientRect()
+        const canvasX = mouseX - rect.left
+        const canvasY = mouseY - rect.top
+        
+        // The canvas coordinate system matches this.size (square canvas)
+        // But CSS displays it as rect dimensions, so we need to scale appropriately
+        const scaleX = this.size / rect.width
+        const scaleY = this.size / rect.height
+        
+        // Convert to canvas coordinate system
+        const scaledX = canvasX * scaleX
+        const scaledY = canvasY * scaleY
+        
+        // Convert to center coordinates (matching the spiral coordinate system)
+        this.mouseX = scaledX - (this.size / 2)
+        this.mouseY = scaledY - (this.size / 2)
+    }
+
     // 暂停动画
     public pause() {
         this.timeline.pause()
@@ -255,7 +383,11 @@ class AnimationController {
     
     // 销毁动画
     public destroy() {
+        this.isInteractive = false
         this.timeline.kill()
+        if (this.zoomTimeline) {
+            this.zoomTimeline.kill()
+        }
     }
 }
 
@@ -279,8 +411,8 @@ class Star {
         this.expansionRate = 1.2 + Math.random() * 0.8 // 增加扩散率从0.8-1.2到1.2-2.0
         this.finalScale = 0.7 + Math.random() * 0.6 // 0.7-1.3之间的最终尺寸
         
-        this.dx = this.distance * Math.cos(this.angle)
-        this.dy = this.distance * Math.sin(this.angle)
+        this.dx = 0 // Start with no displacement to prevent spaz
+        this.dy = 0
         
         this.spiralLocation = (1 - Math.pow(1 - Math.random(), 3.0)) / 1.3
         this.z = Vector2D.random(0.5 * cameraZ, cameraTravelDistance + cameraZ)
@@ -295,6 +427,41 @@ class Star {
         const q = p - this.spiralLocation
         
         if (q > 0) {
+            // Add mouse repulsion when in interactive mode
+            if (controller['isInteractive'] && controller['interactiveStrength'] > 0) {
+                // Calculate position with current displacement
+                let screenX = spiralPos.x + this.dx
+                let screenY = spiralPos.y + this.dy
+                
+                const mouseDistance = Math.sqrt(
+                    Math.pow(screenX - controller['mouseX'], 2) + 
+                    Math.pow(screenY - controller['mouseY'], 2)
+                )
+                
+                if (mouseDistance < 200) { // Larger repulsion radius
+                    const repelStrength = Math.pow((200 - mouseDistance) / 200, 2) // Stronger curve
+                    const angle = Math.atan2(screenY - controller['mouseY'], screenX - controller['mouseX'])
+                    
+                    // Apply interactive strength to gradually fade in the effect
+                    const forceMultiplier = 8 * controller['interactiveStrength']
+                    this.dx += Math.cos(angle) * repelStrength * forceMultiplier
+                    this.dy += Math.sin(angle) * repelStrength * forceMultiplier
+                    
+                    // Limit maximum displacement to prevent dots from flying too far
+                    const maxDisplacement = 100 * controller['interactiveStrength']
+                    const currentDisplacement = Math.sqrt(this.dx * this.dx + this.dy * this.dy)
+                    if (currentDisplacement > maxDisplacement) {
+                        this.dx = (this.dx / currentDisplacement) * maxDisplacement
+                        this.dy = (this.dy / currentDisplacement) * maxDisplacement
+                    }
+                }
+                
+                // Apply physics damping - return to original position slowly
+                // Stronger damping when interactive strength is low (prevents spaz)
+                const dampingFactor = 0.88 + (0.04 * controller['interactiveStrength']) // 0.88 to 0.92
+                this.dx *= dampingFactor
+                this.dy *= dampingFactor
+            }
             const displacementProgress = controller.constrain(4 * q, 0, 1)
             
             // 使用混合缓动函数，柔和开始，有弹性结束
@@ -364,6 +531,12 @@ class Star {
                 screenY = controller.lerp(baseY, targetY, finalProgress);
             }
             
+            // Apply mouse displacement for interactive mode
+            if (controller['isInteractive']) {
+                screenX += this.dx
+                screenY += this.dy
+            }
+            
             // 将2D屏幕坐标转换为3D空间坐标
             const vx = (this.z - controller['cameraZ']) * screenX / controller['viewZoom'];
             const vy = (this.z - controller['cameraZ']) * screenY / controller['viewZoom'];
@@ -388,10 +561,16 @@ class Star {
     }
 }
 
-export function SpiralAnimation() {
+interface SpiralAnimationProps {
+    triggerZoom?: boolean
+    onZoomComplete?: () => void
+}
+
+export function SpiralAnimation({ triggerZoom = false, onZoomComplete }: SpiralAnimationProps = {}) {
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const animationRef = useRef<AnimationController | null>(null)
     const [dimensions, setDimensions] = useState({ width: 0, height: 0 })
+    const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
     
     // 处理窗口大小变化
     useEffect(() => {
@@ -405,6 +584,19 @@ export function SpiralAnimation() {
         handleResize()
         window.addEventListener('resize', handleResize)
         return () => window.removeEventListener('resize', handleResize)
+    }, [])
+
+    // Handle mouse movement
+    useEffect(() => {
+        const handleMouseMove = (event: MouseEvent) => {
+            setMousePos({
+                x: event.clientX,
+                y: event.clientY
+            })
+        }
+
+        window.addEventListener('mousemove', handleMouseMove)
+        return () => window.removeEventListener('mousemove', handleMouseMove)
     }, [])
     
     // 创建和管理动画
@@ -441,6 +633,20 @@ export function SpiralAnimation() {
             }
         }
     }, [dimensions])
+
+    // Handle zoom trigger
+    useEffect(() => {
+        if (triggerZoom && animationRef.current) {
+            animationRef.current.startZoom()
+        }
+    }, [triggerZoom])
+
+    // Update mouse position in animation controller
+    useEffect(() => {
+        if (animationRef.current && canvasRef.current) {
+            animationRef.current.updateMousePosition(mousePos.x, mousePos.y, canvasRef.current)
+        }
+    }, [mousePos])
     
     return (
         <div className="relative w-full h-full">
