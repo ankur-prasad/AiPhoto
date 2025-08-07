@@ -16,6 +16,23 @@ const LoadingExperience: React.FC<LoadingExperienceProps> = ({
   const [isExiting, setIsExiting] = useState(false)
   const [triggerZoom, setTriggerZoom] = useState(false)
   const [enterButtonClicked, setEnterButtonClicked] = useState(false)
+  const [textAnimationPhase, setTextAnimationPhase] = useState(0)
+  
+  // Sequential text animation effect
+  useEffect(() => {
+    const timeouts: NodeJS.Timeout[] = []
+    
+    // Start text animations after a brief delay
+    timeouts.push(setTimeout(() => setTextAnimationPhase(1), 500)) // "WELCOME TO"
+    timeouts.push(setTimeout(() => setTextAnimationPhase(2), 1000)) // "ANKUR"
+    timeouts.push(setTimeout(() => setTextAnimationPhase(3), 1500)) // "PRASAD"
+    timeouts.push(setTimeout(() => setTextAnimationPhase(4), 2000)) // "WEBSITE"
+    timeouts.push(setTimeout(() => setTextAnimationPhase(5), 2500)) // "PORTFOLIO"
+    
+    return () => {
+      timeouts.forEach(timeout => clearTimeout(timeout))
+    }
+  }, [])
   
   // Handle when animation becomes interactive (dots pause and become mouse-responsive)
   const handleInteractive = useCallback(() => {
@@ -64,23 +81,23 @@ const LoadingExperience: React.FC<LoadingExperienceProps> = ({
         <div className="flex-1 flex items-center justify-end pr-8 relative z-10">
           <div className="text-right pointer-events-none">
             <div className="relative h-[1.5em] mb-8">
-              <p className={`text-sm sm:text-base md:text-lg text-white/70 tracking-wider transition-all duration-1500 delay-100 absolute top-0 right-0 ${
+              <p className={`text-sm sm:text-base md:text-lg text-white/70 tracking-wider transition-all duration-1000 absolute top-0 right-0 ${
                 'opacity-0'
               }`}>EXPLORE MY</p>
             </div>
             <div className="flex flex-col items-end">
               <div className="relative h-[1.1em] mb-8">
                 <div className="relative w-[8rem] h-[1.1em]">
-                  <h1 className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 right-0 transition-all duration-1500 delay-200 ${
-                    'opacity-100 transform translate-y-0'
+                  <h1 className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 right-0 transition-all duration-1000 ${
+                    textAnimationPhase >= 2 ? 'opacity-100 transform translate-y-0' : 'opacity-0 transform translate-y-4'
                   }`}>
                     ANKUR
                   </h1>
                 </div>
               </div>
               <div className="relative h-[1.5em] mt-8">
-                <p className={`text-xs sm:text-sm text-white/50 tracking-widest transition-all duration-1500 delay-300 absolute top-0 right-0 whitespace-nowrap ${
-                  'opacity-100'
+                <p className={`text-xs sm:text-sm text-white/50 tracking-widest transition-all duration-1000 absolute top-0 right-0 whitespace-nowrap ${
+                  textAnimationPhase >= 4 ? 'opacity-100' : 'opacity-0'
                 }`}>WEBSITE</p>
               </div>
             </div>
@@ -88,8 +105,8 @@ const LoadingExperience: React.FC<LoadingExperienceProps> = ({
         </div>
 
         {/* WELCOME TO text centered - matching DISCOVER size and style */}
-        <div className={`absolute left-1/2 top-1/2 -translate-x-1/2 text-center transition-all duration-1500 z-15 ${
-          triggerZoom ? 'opacity-0' : 'opacity-100'
+        <div className={`absolute left-1/2 top-1/2 -translate-x-1/2 text-center transition-all duration-1000 z-15 ${
+          triggerZoom ? 'opacity-0' : textAnimationPhase >= 1 ? 'opacity-100' : 'opacity-0'
         }`}
         style={{ marginTop: '-80px' }}
         >
@@ -122,22 +139,22 @@ const LoadingExperience: React.FC<LoadingExperienceProps> = ({
         {/* Right Side - PRASAD */}
         <div className="flex-1 flex items-center justify-start pl-8 relative">
           <div className="text-left relative z-10 pointer-events-none">
-            <p className={`text-sm sm:text-base md:text-lg text-white/70 mb-8 tracking-wider transition-all duration-1500 delay-100 ${
+            <p className={`text-sm sm:text-base md:text-lg text-white/70 mb-8 tracking-wider transition-all duration-1000 ${
               'opacity-0'
             }`}>EXPLORE MY</p>
             <div className="flex flex-col items-start">
               <div className="relative h-[1.1em] mb-8">
                 <div className="relative w-[20rem] h-[1.1em]">
-                  <h1 className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 left-0 transition-all duration-1500 delay-200 ${
-                    'opacity-100 transform translate-y-0'
+                  <h1 className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 left-0 transition-all duration-1000 ${
+                    textAnimationPhase >= 3 ? 'opacity-100 transform translate-y-0' : 'opacity-0 transform translate-y-4'
                   }`}>
                     PRASAD
                   </h1>
                 </div>
               </div>
               <div className="relative h-[1.5em] mt-8">
-                <p className={`text-xs sm:text-sm text-white/50 tracking-widest transition-all duration-1500 delay-300 absolute top-0 left-0 ${
-                  'opacity-100'
+                <p className={`text-xs sm:text-sm text-white/50 tracking-widest transition-all duration-1000 absolute top-0 left-0 ${
+                  textAnimationPhase >= 5 ? 'opacity-100' : 'opacity-0'
                 }`}>PORTFOLIO</p>
               </div>
             </div>

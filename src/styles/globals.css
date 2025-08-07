@@ -358,3 +358,51 @@ body {
 .animate-fade-in {
   animation: fade-in 0.8s ease-out;
 }
+
+/* Make Spline watermark transparent */
+.spline-container [data-spline-watermark],
+.spline-container .spline-watermark,
+.spline-container div[style*="position: absolute"][style*="bottom: 16px"][style*="right: 16px"],
+.spline-container div[style*="position: absolute"][style*="bottom"][style*="right"] {
+  opacity: 0.1 !important;
+  filter: blur(2px) !important;
+  transition: opacity 0.3s ease !important;
+}
+
+/* Target common Spline watermark selectors with transparency */
+[data-spline-watermark],
+.spline-watermark,
+div[style*="Built with Spline"],
+div[title*="Built with Spline"],
+a[href*="spline.design"],
+div[style*="z-index: 999999"],
+div[style*="pointer-events: auto"][style*="position: absolute"][style*="bottom"],
+div[style*="pointer-events: auto"][style*="position: absolute"][style*="right"] {
+  opacity: 0.05 !important;
+  filter: blur(3px) !important;
+  pointer-events: none !important;
+  transition: all 0.3s ease !important;
+}
+
+/* More specific targeting for Spline elements with transparency */
+div[style*="position: absolute"][style*="bottom: 16px"] {
+  opacity: 0.1 !important;
+  filter: blur(2px) !important;
+}
+
+div[style*="position: absolute"][style*="right: 16px"] {
+  opacity: 0.1 !important;
+  filter: blur(2px) !important;
+}
+
+/* Target by content with transparency */
+div:has(> *[title*="Built with Spline"]) {
+  opacity: 0.05 !important;
+  filter: blur(3px) !important;
+}
+
+/* Universal watermark transparency */
+*[style*="Built with Spline"] {
+  opacity: 0.05 !important;
+  filter: blur(3px) !important;
+}
