@@ -26,6 +26,7 @@ class AnimationController {
     private time = 0
     private isInteractive = false
     private interactiveStrength = 0 // Fade in interactive mode
+    private onProgressCallback?: (progress: number) => void
     private canvas: HTMLCanvasElement
     private ctx: CanvasRenderingContext2D
     private dpr: number
@@ -43,12 +44,13 @@ class AnimationController {
     private readonly numberOfStars = 5000
     private readonly trailLength = 80
     
-    constructor(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, dpr: number, size: number) {
+    constructor(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, dpr: number, size: number, onProgress?: (progress: number) => void) {
         this.canvas = canvas
         this.ctx = ctx
         this.dpr = dpr
         this.size = size
         this.timeline = gsap.timeline({ paused: true })
+        this.onProgressCallback = onProgress
         
         // 初始化
         this.setupRandomGenerator()
@@ -84,22 +86,42 @@ class AnimationController {
     
     // Setup initial spiral drawing timeline
     private setupInitialTimeline() {
+        const totalDuration = 7 // Total animation time
+        
         this.timeline
             .to(this, {
                 time: this.changeEventTime + 0.15, // Draw most of spiral
                 duration: 5, // Main drawing time
                 ease: "none",
-                onUpdate: () => this.render()
+                onUpdate: () => {
+                    this.render()
+                    // Calculate progress (0 to 1) based on total timeline
+                    const progress = this.timeline.progress()
+                    if (this.onProgressCallback) {
+                        this.onProgressCallback(progress * 0.714) // 5/7 of total time
+                    }
+                }
             })
             .to(this, {
                 time: this.changeEventTime + 0.25, // Final fade
                 duration: 2, // Slower fade to stop
                 ease: "power2.out", // Smooth easing to stop
-                onUpdate: () => this.render(),
+                onUpdate: () => {
+                    this.render()
+                    // Continue progress calculation
+                    const progress = this.timeline.progress()
+                    if (this.onProgressCallback) {
+                        this.onProgressCallback(progress)
+                    }
+                },
                 onComplete: () => {
                     this.isInteractive = true // Enable mouse interaction
                     this.fadeInInteractive()
                     this.startInteractiveLoop()
+                    // Final progress callback
+                    if (this.onProgressCallback) {
+                        this.onProgressCallback(1)
+                    }
                 }
             })
     }
@@ -564,9 +586,10 @@ class Star {
 interface SpiralAnimationProps {
     triggerZoom?: boolean
     onZoomComplete?: () => void
+    onProgress?: (progress: number) => void
 }
 
-export function SpiralAnimation({ triggerZoom = false, onZoomComplete }: SpiralAnimationProps = {}) {
+export function SpiralAnimation({ triggerZoom = false, onZoomComplete, onProgress }: SpiralAnimationProps = {}) {
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const animationRef = useRef<AnimationController | null>(null)
     const [dimensions, setDimensions] = useState({ width: 0, height: 0 })

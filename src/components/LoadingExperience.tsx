@@ -14,6 +14,10 @@ const LoadingExperience: React.FC<LoadingExperienceProps> = ({
   const [enterVisible, setEnterVisible] = useState(false)
   const [isExiting, setIsExiting] = useState(false)
   const [triggerZoom, setTriggerZoom] = useState(false)
+  const [welcomeVisible, setWelcomeVisible] = useState(false)
+  const [namesVisible, setNamesVisible] = useState(false)
+  const [websiteVisible, setWebsiteVisible] = useState(false)
+  const [portfolioVisible, setPortfolioVisible] = useState(false)
   
   // Handle loading completion
   const handleEnter = useCallback(() => {
@@ -58,7 +62,7 @@ const LoadingExperience: React.FC<LoadingExperienceProps> = ({
             <div className="flex flex-col items-end">
               <div className="relative h-[1.1em] mb-8">
                 <div className="relative w-[8rem] h-[1.1em]">
-                  <h1 className={`text-7xl font-bold text-white tracking-wider font-sans absolute top-0 right-0 transition-all duration-1500 delay-200 ${
+                  <h1 className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 right-0 transition-all duration-1500 delay-200 ${
                     enterVisible ? 'opacity-100 transform translate-y-0' : 'opacity-0 transform translate-y-4'
                   }`}>
                     ANKUR
@@ -75,7 +79,7 @@ const LoadingExperience: React.FC<LoadingExperienceProps> = ({
         }`}
         style={{ marginTop: '-80px' }}
         >
-          <p className="text-3xl text-white/70 tracking-wider whitespace-nowrap">WELCOME TO</p>
+          <p className="text-lg sm:text-xl md:text-2xl lg:text-3xl text-white/70 tracking-wider whitespace-nowrap">WELCOME TO</p>
         </div>
 
         {/* Enter button positioned below ANKUR PRASAD */}
@@ -86,8 +90,8 @@ const LoadingExperience: React.FC<LoadingExperienceProps> = ({
           <button 
             onClick={handleEnter}
             className="
-              text-white text-xl tracking-[0.2em] uppercase font-extralight
-              px-8 py-3 border border-white/30 rounded-full
+              text-white text-lg sm:text-xl tracking-[0.2em] uppercase font-extralight
+              px-6 py-2 sm:px-8 sm:py-3 border border-white/30 rounded-full
               backdrop-blur-sm bg-white/10
               transition-all duration-500 hover:scale-105
               hover:tracking-[0.3em] hover:bg-white/20 hover:border-white/60
@@ -106,7 +110,7 @@ const LoadingExperience: React.FC<LoadingExperienceProps> = ({
             <div className="flex flex-col items-start">
               <div className="relative h-[1.1em] mb-8">
                 <div className="relative w-[20rem] h-[1.1em]">
-                  <h1 className={`text-7xl font-bold text-white tracking-wider font-sans absolute top-0 left-0 transition-all duration-1500 delay-200 ${
+                  <h1 className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 left-0 transition-all duration-1500 delay-200 ${
                     enterVisible ? 'opacity-100 transform translate-y-0' : 'opacity-0 transform translate-y-4'
                   }`}>
                     PRASAD

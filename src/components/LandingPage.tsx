@@ -400,7 +400,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
             />
             <div className="text-right pointer-events-none">
               <div className="relative h-[1.5em] mb-8">
-                <p className={`text-lg text-white/70 tracking-wider transition-all duration-300 absolute top-0 right-0 ${
+                <p className={`text-sm sm:text-base md:text-lg text-white/70 tracking-wider transition-all duration-300 absolute top-0 right-0 ${
                   hideLandingText ? 'opacity-0' :
                   isNavOpen ? 'opacity-0' :
                   isLeftHovered ? 'opacity-100 transform translate-y-0' : 'opacity-0 transform translate-y-4'
@@ -412,7 +412,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                 >
                   <div className="relative w-[8rem] h-[1.1em]">
                     <h1 
-                      className={`text-7xl font-bold text-white tracking-wider font-sans absolute top-0 right-0 transition-all duration-300 ${
+                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 right-0 transition-all duration-300 ${
                         hideLandingText ? 'opacity-0' : 
                         isRightHovered ? 'opacity-0' :
                         isLeftHovered ? 'opacity-0 transform -translate-y-4' : 'opacity-100 transform translate-y-0'
@@ -421,7 +421,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                       ANKUR
                     </h1>
                     <h1 
-                      className={`text-7xl font-bold text-white tracking-wider font-sans absolute top-0 right-0 transition-all duration-300 ${
+                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 right-0 transition-all duration-300 ${
                         hideLandingText ? 'opacity-0' :
                         isNavOpen ? 'opacity-0' :
                         isLeftHovered ? 'opacity-100 transform translate-y-0' : 'opacity-0 transform translate-y-4'
@@ -432,7 +432,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   </div>
                 </div>
                 <div className="relative h-[1.5em] mt-8">
-                  <p className={`text-sm text-white/50 tracking-widest transition-all duration-300 absolute top-0 right-0 whitespace-nowrap ${
+                  <p className={`text-xs sm:text-sm text-white/50 tracking-widest transition-all duration-300 absolute top-0 right-0 whitespace-nowrap ${
                     hideLandingText ? 'opacity-0' : 
                     isNavOpen ? 'opacity-0' :
                     isRightHovered ? 'opacity-0' : 'opacity-100'
@@ -468,7 +468,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
             />
             {/* Text */}
             <div className="text-left relative z-10 pointer-events-none">
-              <p className={`text-lg text-white/70 mb-8 tracking-wider transition-all duration-300 ${
+              <p className={`text-sm sm:text-base md:text-lg text-white/70 mb-8 tracking-wider transition-all duration-300 ${
                 hideLandingText ? 'opacity-0' : 
                 isNavOpen ? 'opacity-0' :
                 isRightHovered ? 'opacity-100' : 'opacity-0'
@@ -479,7 +479,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                 >
                   <div className="relative w-[20rem] h-[1.1em]">
                     <h1 
-                      className={`text-7xl font-bold text-white tracking-wider font-sans absolute top-0 left-0 transition-all duration-300 ${
+                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 left-0 transition-all duration-300 ${
                         hideLandingText ? 'opacity-0' :
                         isLeftHovered ? 'opacity-0' :
                         isRightHovered ? 'opacity-0 transform -translate-y-4' : 'opacity-100 transform translate-y-0'
@@ -488,7 +488,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                       PRASAD
                     </h1>
                     <h1 
-                      className={`text-7xl font-bold text-white tracking-wider font-sans absolute top-0 left-0 whitespace-nowrap transition-all duration-300 ${
+                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 left-0 whitespace-nowrap transition-all duration-300 ${
                         hideLandingText ? 'opacity-0' :
                         isNavOpen ? 'opacity-0' :
                         isRightHovered ? 'opacity-100 transform translate-y-0' : 'opacity-0 transform translate-y-4'
@@ -499,7 +499,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   </div>
                 </div>
                 <div className="relative h-[1.5em] mt-8">
-                  <p className={`text-sm text-white/50 tracking-widest transition-all duration-300 absolute top-0 left-0 ${
+                  <p className={`text-xs sm:text-sm text-white/50 tracking-widest transition-all duration-300 absolute top-0 left-0 ${
                     hideLandingText ? 'opacity-0' : 
                     isNavOpen ? 'opacity-0' :
                     isLeftHovered ? 'opacity-0' : 'opacity-100'

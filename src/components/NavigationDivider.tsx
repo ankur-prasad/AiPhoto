@@ -143,7 +143,7 @@ const NavigationDivider = forwardRef<NavigationDividerRef, NavigationDividerProp
         } z-15`}
         style={{ marginTop: '-80px' }}
         >
-          <p className="text-3xl text-white/70 tracking-wider whitespace-nowrap">DISCOVER</p>
+          <p className="text-lg sm:text-xl md:text-2xl lg:text-3xl text-white/70 tracking-wider whitespace-nowrap">DISCOVER</p>
         </div>
         
         {/* Nav button glow effect */}
