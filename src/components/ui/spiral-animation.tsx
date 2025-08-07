@@ -27,6 +27,7 @@ class AnimationController {
     private isInteractive = false
     private interactiveStrength = 0 // Fade in interactive mode
     private onProgressCallback?: (progress: number) => void
+    private onInteractiveCallback?: () => void
     private canvas: HTMLCanvasElement
     private ctx: CanvasRenderingContext2D
     private dpr: number
@@ -44,13 +45,14 @@ class AnimationController {
     private readonly numberOfStars = 5000
     private readonly trailLength = 80
     
-    constructor(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, dpr: number, size: number, onProgress?: (progress: number) => void) {
+    constructor(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, dpr: number, size: number, onProgress?: (progress: number) => void, onInteractive?: () => void) {
         this.canvas = canvas
         this.ctx = ctx
         this.dpr = dpr
         this.size = size
         this.timeline = gsap.timeline({ paused: true })
         this.onProgressCallback = onProgress
+        this.onInteractiveCallback = onInteractive
         
         // 初始化
         this.setupRandomGenerator()
@@ -122,6 +124,10 @@ class AnimationController {
                     if (this.onProgressCallback) {
                         this.onProgressCallback(1)
                     }
+                    // Interactive callback
+                    if (this.onInteractiveCallback) {
+                        this.onInteractiveCallback()
+                    }
                 }
             })
     }
@@ -131,7 +137,7 @@ class AnimationController {
         this.zoomTimeline = gsap.timeline({ paused: true })
             .to(this, {
                 time: 1,
-                duration: 6, // Zoom duration
+                duration: 3, // Faster zoom duration
                 ease: "none",
                 onUpdate: () => this.render(),
                 onStart: () => {
@@ -181,7 +187,7 @@ class AnimationController {
                 width: 8, // Final divider width
                 height: this.size, // Full screen height
                 alpha: 0.7, // Divider opacity
-                duration: 1,
+                duration: 2, // Slower dot-to-divider animation
                 ease: "power2.out",
                 onUpdate: () => {
                     // Clear canvas and draw expanding divider
@@ -587,9 +593,10 @@ interface SpiralAnimationProps {
     triggerZoom?: boolean
     onZoomComplete?: () => void
     onProgress?: (progress: number) => void
+    onInteractive?: () => void
 }
 
-export function SpiralAnimation({ triggerZoom = false, onZoomComplete, onProgress }: SpiralAnimationProps = {}) {
+export function SpiralAnimation({ triggerZoom = false, onZoomComplete, onProgress, onInteractive }: SpiralAnimationProps = {}) {
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const animationRef = useRef<AnimationController | null>(null)
     const [dimensions, setDimensions] = useState({ width: 0, height: 0 })
@@ -646,7 +653,7 @@ export function SpiralAnimation({ triggerZoom = false, onZoomComplete, onProgres
         ctx.scale(dpr, dpr)
         
         // 创建动画控制器
-        animationRef.current = new AnimationController(canvas, ctx, dpr, size)
+        animationRef.current = new AnimationController(canvas, ctx, dpr, size, onProgress, onInteractive)
         
         return () => {
             // 清理动画
@@ -655,7 +662,7 @@ export function SpiralAnimation({ triggerZoom = false, onZoomComplete, onProgres
                 animationRef.current = null
             }
         }
-    }, [dimensions])
+    }, [dimensions, onProgress, onInteractive])
 
     // Handle zoom trigger
     useEffect(() => {
