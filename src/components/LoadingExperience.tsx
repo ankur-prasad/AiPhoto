@@ -3,7 +3,7 @@
 import { SpiralAnimation } from "@/components/ui/spiral-animation"
 import { ThanosSnapEffect } from "@/components/ui/thanos-snap-effect"
 import CustomCursor from './CustomCursor'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 
 interface LoadingExperienceProps {
   onLoadingComplete: () => void
@@ -17,6 +17,21 @@ const LoadingExperience: React.FC<LoadingExperienceProps> = ({
   const [triggerZoom, setTriggerZoom] = useState(false)
   const [enterButtonClicked, setEnterButtonClicked] = useState(false)
   const [textAnimationPhase, setTextAnimationPhase] = useState(0)
+  const [showTutorial, setShowTutorial] = useState(false)
+  const [tutorialFading, setTutorialFading] = useState(false)
+  const [isInteractive, setIsInteractive] = useState(false)
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
+  const [windowWidth, setWindowWidth] = useState(0)
+  const tutorialTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const lastMouseMoveRef = useRef<number>(Date.now())
+
+  // Track window width for tooltip positioning
+  useEffect(() => {
+    const updateWindowWidth = () => setWindowWidth(window.innerWidth)
+    updateWindowWidth()
+    window.addEventListener('resize', updateWindowWidth)
+    return () => window.removeEventListener('resize', updateWindowWidth)
+  }, [])
   
   // Sequential text animation effect
   useEffect(() => {
@@ -34,13 +49,66 @@ const LoadingExperience: React.FC<LoadingExperienceProps> = ({
     }
   }, [])
   
+  // Start tutorial timer
+  const startTutorialTimer = useCallback(() => {
+    if (tutorialTimeoutRef.current) {
+      clearTimeout(tutorialTimeoutRef.current)
+    }
+    
+    tutorialTimeoutRef.current = setTimeout(() => {
+      setShowTutorial(true)
+      setTutorialFading(false)
+    }, 2000) // Show tutorial after 2 seconds of no mouse movement
+  }, [])
+
+  // Hide tutorial with animation
+  const hideTutorial = useCallback(() => {
+    if (showTutorial && !tutorialFading) {
+      setTutorialFading(true)
+      setTimeout(() => {
+        setShowTutorial(false)
+        setTutorialFading(false)
+      }, 300) // Wait for fade-out animation
+    }
+  }, [showTutorial, tutorialFading])
+
   // Handle when animation becomes interactive (dots pause and become mouse-responsive)
   const handleInteractive = useCallback(() => {
+    setIsInteractive(true)
+    // Start tutorial timer when interactivity begins
+    startTutorialTimer()
     // Small delay before showing enter button for smoothness
     setTimeout(() => {
       setEnterVisible(true)
     }, 300)
-  }, [])
+  }, [startTutorialTimer])
+
+  // Handle mouse movement
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePosition({ x: e.clientX, y: e.clientY })
+      lastMouseMoveRef.current = Date.now()
+      
+      // If tutorial is showing and user moves mouse, hide it
+      if (showTutorial) {
+        hideTutorial()
+      }
+      
+      // If interactive mode is on and tutorial is not showing, restart tutorial timer
+      if (isInteractive && !showTutorial && !tutorialFading) {
+        startTutorialTimer()
+      }
+    }
+
+    window.addEventListener('mousemove', handleMouseMove)
+    
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove)
+      if (tutorialTimeoutRef.current) {
+        clearTimeout(tutorialTimeoutRef.current)
+      }
+    }
+  }, [isInteractive, showTutorial, tutorialFading, startTutorialTimer, hideTutorial])
   
   // Handle loading completion
   const handleEnter = useCallback(() => {
@@ -66,6 +134,33 @@ const LoadingExperience: React.FC<LoadingExperienceProps> = ({
     }`}>
       {/* Custom Cursor for loading experience */}
       <CustomCursor />
+      
+      {/* Tutorial tooltip */}
+      {showTutorial && isInteractive && (
+        <div 
+          className="fixed z-[10000] pointer-events-none"
+          style={{
+            left: mousePosition.x + 20,
+            top: mousePosition.y - 50,
+            transform: mousePosition.x > windowWidth / 2 ? 'translateX(-100%) translateX(-40px)' : 'none'
+          }}
+        >
+          <div className={`bg-black/90 backdrop-blur-sm text-white px-4 py-2 rounded-lg shadow-lg max-w-xs border border-white/20 ${
+            tutorialFading ? 'animate-tutorial-fade-out' : 'animate-tutorial-slide-in'
+          }`}>
+            <div className="text-sm font-medium">Move me around and explore!</div>
+            <div className="text-xs text-white/70 mt-1">Watch the dots react to your cursor</div>
+            {/* Arrow pointing to cursor */}
+            <div 
+              className="absolute w-0 h-0 border-l-[8px] border-r-[8px] border-t-[8px] border-l-transparent border-r-transparent border-t-black/90"
+              style={{
+                bottom: '-8px',
+                left: mousePosition.x > windowWidth / 2 ? 'calc(100% - 20px)' : '20px'
+              }}
+            />
+          </div>
+        </div>
+      )}
       
       {/* Spiral Animation Background */}
       <div className="absolute inset-0 pointer-events-none">

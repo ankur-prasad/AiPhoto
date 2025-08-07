@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { gsap } from 'gsap';
 import NavigationDivider, { NavigationDividerRef } from './NavigationDivider';
 
@@ -44,18 +44,90 @@ const LandingPage: React.FC<LandingPageProps> = ({
   const [rightClicked, setRightClicked] = useState(false);
   const [leftClicked, setLeftClicked] = useState(false);
   
+  // Tutorial states
+  const [showTutorial, setShowTutorial] = useState(false);
+  const [tutorialFading, setTutorialFading] = useState(false);
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [windowWidth, setWindowWidth] = useState(0);
+  const tutorialTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const lastMouseMoveRef = useRef<number>(Date.now());
+  
   // Handle client-side only state
   useEffect(() => {
     setIsMounted(true);
+    // Start tutorial timer when component mounts
+    startTutorialTimer();
   }, []);
+
+  // Track window width for tooltip positioning
+  useEffect(() => {
+    const updateWindowWidth = () => setWindowWidth(window.innerWidth);
+    updateWindowWidth();
+    window.addEventListener('resize', updateWindowWidth);
+    return () => window.removeEventListener('resize', updateWindowWidth);
+  }, []);
+
+  // Start tutorial timer
+  const startTutorialTimer = () => {
+    if (tutorialTimeoutRef.current) {
+      clearTimeout(tutorialTimeoutRef.current);
+    }
+    
+    tutorialTimeoutRef.current = setTimeout(() => {
+      setShowTutorial(true);
+      setTutorialFading(false);
+    }, 2000); // Show tutorial after 2 seconds of no mouse movement
+  };
+
+  // Hide tutorial with animation
+  const hideTutorial = useCallback(() => {
+    if (showTutorial && !tutorialFading) {
+      setTutorialFading(true);
+      setTimeout(() => {
+        setShowTutorial(false);
+        setTutorialFading(false);
+      }, 300); // Wait for fade-out animation
+    }
+  }, [showTutorial, tutorialFading]);
+
+  // Handle mouse movement
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePosition({ x: e.clientX, y: e.clientY });
+      lastMouseMoveRef.current = Date.now();
+      
+      // If tutorial is showing and user moves mouse, hide it
+      if (showTutorial) {
+        hideTutorial();
+      }
+      
+      // If no interaction is happening, restart tutorial timer
+      if (!isNavOpen && !rightClicked && !leftClicked && !showTutorial && !tutorialFading) {
+        startTutorialTimer();
+      }
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      if (tutorialTimeoutRef.current) {
+        clearTimeout(tutorialTimeoutRef.current);
+      }
+    };
+  }, [isNavOpen, rightClicked, leftClicked, showTutorial, tutorialFading, hideTutorial]);
 
   // Reset click states when shouldReverseDivider is true (coming back to landing)
   useEffect(() => {
     if (shouldReverseDivider) {
       setRightClicked(false);
       setLeftClicked(false);
+      // Restart tutorial timer when coming back to landing
+      if (!showTutorial && !tutorialFading) {
+        startTutorialTimer();
+      }
     }
-  }, [shouldReverseDivider]);
+  }, [shouldReverseDivider, showTutorial, tutorialFading]);
 
   // Reverse divider animation when coming back to landing
   useEffect(() => {
@@ -67,6 +139,11 @@ const LandingPage: React.FC<LandingPageProps> = ({
   // Navigation animation with black glow - when nav opens
   useEffect(() => {
     if (!navigationDividerRef.current) return;
+    
+    // Hide tutorial when navigation opens
+    if (isNavOpen && showTutorial) {
+      hideTutorial();
+    }
     
     const dividerRef = navigationDividerRef.current.getDividerRef();
     const navGlowRef = navigationDividerRef.current.getNavGlowRef();
@@ -124,11 +201,15 @@ const LandingPage: React.FC<LandingPageProps> = ({
         ease: 'power2.in'
       }, 0.6);
     }
-  }, [isNavOpen]);
+  }, [isNavOpen, showTutorial, hideTutorial]);
 
   const handleLeftHover = () => {
     if (!isTransitioning && !rightClicked && !leftClicked && !isNavOpen) {
       setIsLeftHovered(true);
+      // Hide tutorial when user starts interacting
+      if (showTutorial) {
+        hideTutorial();
+      }
     }
   };
 
@@ -141,6 +222,10 @@ const LandingPage: React.FC<LandingPageProps> = ({
   const handleRightHover = () => {
     if (!isTransitioning && !rightClicked && !leftClicked && !isNavOpen) {
       setIsRightHovered(true);
+      // Hide tutorial when user starts interacting
+      if (showTutorial) {
+        hideTutorial();
+      }
     }
   };
 
@@ -379,6 +464,33 @@ const LandingPage: React.FC<LandingPageProps> = ({
 
   return (
     <div className={`relative h-full flex ${isTransitioning ? 'opacity-0' : 'opacity-100'} transition-opacity duration-1000`}>
+      {/* Tutorial tooltip */}
+      {showTutorial && isMounted && !isNavOpen && !rightClicked && !leftClicked && (
+        <div 
+          className="fixed z-[10000] pointer-events-none"
+          style={{
+            left: mousePosition.x + 20,
+            top: mousePosition.y - 50,
+            transform: mousePosition.x > windowWidth / 2 ? 'translateX(-100%) translateX(-40px)' : 'none'
+          }}
+        >
+          <div className={`bg-black/90 backdrop-blur-sm text-white px-4 py-2 rounded-lg shadow-lg max-w-xs border border-white/20 ${
+            tutorialFading ? 'animate-tutorial-fade-out' : 'animate-tutorial-slide-in'
+          }`}>
+            <div className="text-sm font-medium">Move around and choose a side</div>
+            <div className="text-xs text-white/70 mt-1">Hover over Ankur or Prasad</div>
+            {/* Arrow pointing to cursor */}
+            <div 
+              className="absolute w-0 h-0 border-l-[8px] border-r-[8px] border-t-[8px] border-l-transparent border-r-transparent border-t-black/90"
+              style={{
+                bottom: '-8px',
+                left: mousePosition.x > windowWidth / 2 ? 'calc(100% - 20px)' : '20px'
+              }}
+            />
+          </div>
+        </div>
+      )}
+
       {!isMounted ? (
         // Server-side rendering placeholder with matching structure
         <div className="w-full flex relative">

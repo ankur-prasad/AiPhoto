@@ -117,6 +117,8 @@ class AnimationController {
                     }
                 },
                 onComplete: () => {
+                    // Reset all star displacements before enabling interaction
+                    this.resetStarDisplacements()
                     this.isInteractive = true // Enable mouse interaction
                     this.fadeInInteractive()
                     this.startInteractiveLoop()
@@ -157,6 +159,13 @@ class AnimationController {
             duration: 2, // 2 seconds to fade in interaction
             ease: "power2.out"
         })
+    }
+
+    // Reset all star displacements to prevent glitching
+    private resetStarDisplacements() {
+        for (const star of this.stars) {
+            star.resetDisplacement()
+        }
     }
 
     // Start interactive animation loop
@@ -449,6 +458,12 @@ class Star {
         this.z = lerp(this.z, cameraTravelDistance / 2, 0.3 * this.spiralLocation)
         this.strokeWeightFactor = Math.pow(Math.random(), 2.0)
     }
+
+    // Reset displacement to prevent glitching when transitioning to interactive mode
+    resetDisplacement() {
+        this.dx = 0
+        this.dy = 0
+    }
     
     render(p: number, controller: AnimationController) {
         const spiralPos = controller.spiralPath(this.spiralLocation)
@@ -457,6 +472,9 @@ class Star {
         if (q > 0) {
             // Add mouse repulsion when in interactive mode
             if (controller['isInteractive'] && controller['interactiveStrength'] > 0) {
+                // Use squared interactive strength for even smoother transition
+                const smoothStrength = Math.pow(controller['interactiveStrength'], 2)
+                
                 // Calculate position with current displacement
                 let screenX = spiralPos.x + this.dx
                 let screenY = spiralPos.y + this.dy
@@ -471,12 +489,12 @@ class Star {
                     const angle = Math.atan2(screenY - controller['mouseY'], screenX - controller['mouseX'])
                     
                     // Apply interactive strength to gradually fade in the effect
-                    const forceMultiplier = 8 * controller['interactiveStrength']
+                    const forceMultiplier = 8 * smoothStrength
                     this.dx += Math.cos(angle) * repelStrength * forceMultiplier
                     this.dy += Math.sin(angle) * repelStrength * forceMultiplier
                     
                     // Limit maximum displacement to prevent dots from flying too far
-                    const maxDisplacement = 100 * controller['interactiveStrength']
+                    const maxDisplacement = 100 * smoothStrength
                     const currentDisplacement = Math.sqrt(this.dx * this.dx + this.dy * this.dy)
                     if (currentDisplacement > maxDisplacement) {
                         this.dx = (this.dx / currentDisplacement) * maxDisplacement
@@ -486,7 +504,9 @@ class Star {
                 
                 // Apply physics damping - return to original position slowly
                 // Stronger damping when interactive strength is low (prevents spaz)
-                const dampingFactor = 0.88 + (0.04 * controller['interactiveStrength']) // 0.88 to 0.92
+                const baseDamping = 0.92
+                const dampingRange = 0.04
+                const dampingFactor = baseDamping - (dampingRange * (1 - smoothStrength))
                 this.dx *= dampingFactor
                 this.dy *= dampingFactor
             }
@@ -561,8 +581,10 @@ class Star {
             
             // Apply mouse displacement for interactive mode
             if (controller['isInteractive']) {
-                screenX += this.dx
-                screenY += this.dy
+                // Apply displacement gradually based on interactive strength
+                const smoothStrength = Math.pow(controller['interactiveStrength'], 2)
+                screenX += this.dx * smoothStrength
+                screenY += this.dy * smoothStrength
             }
             
             // 将2D屏幕坐标转换为3D空间坐标
