@@ -1,23 +1,10 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState } from 'react';
 import LocationList from './LocationList';
 import { Location } from '@/data/types';
-import dynamic from 'next/dynamic';
 import { Grid3X3 } from 'lucide-react';
-
-// Import Three.js components with dynamic imports to avoid SSR issues
-const Canvas = dynamic(() => import('@react-three/fiber').then(mod => mod.Canvas), {
-  ssr: false
-});
-
-const OrbitControls = dynamic(() => import('@react-three/drei').then(mod => mod.OrbitControls), {
-  ssr: false
-});
-
-const Globe = dynamic(() => import('./Globe'), {
-  ssr: false
-});
+import { CobeGlobe } from './CobeGlobe';
 
 interface GlobeViewProps {
   locations: Location[];
@@ -35,14 +22,10 @@ const GlobeView: React.FC<GlobeViewProps> = ({
   isTransitioning
 }) => {
   const [activeLocation, setActiveLocation] = useState<Location | null>(null);
-  const controlsRef = useRef<any>(null);
 
   const handleLocationSelect = (location: Location) => {
     setActiveLocation(location);
     onLocationClick(location);
-    
-    // Here you would add actual logic to move the globe camera to focus on the location
-    // For now, we'll use a simulated zoom behavior
   };
 
   return (
@@ -55,28 +38,18 @@ const GlobeView: React.FC<GlobeViewProps> = ({
       />
 
       {/* Right Side - Globe Container */}
-      <div className="flex-1 relative bg-gradient-to-br from-slate-900 to-purple-900">
-        <Canvas className="w-full h-full">
-          <ambientLight intensity={0.5} />
-          <pointLight position={[10, 10, 10]} intensity={1} />
-          <Globe 
-            scale={0.8}  /* Match the scale from landing page */
-            position={[0, 0, 0]}
-            rotation={[0, 0, 0]}
-            showMarkers={true}
-            autoRotate={true}
-          />
-          <OrbitControls 
-            ref={controlsRef}
-            enableZoom={true}
-            enablePan={true}
-            enableRotate={true}
-            zoomSpeed={0.6}
-            rotateSpeed={0.4}
-            autoRotate
-            autoRotateSpeed={0.5}
-          />
-        </Canvas>
+      <div className="flex-1 relative bg-gradient-to-br from-slate-900 to-purple-900 flex items-center justify-center">
+        {/* COBE Globe */}
+        <CobeGlobe 
+          className="w-full h-full"
+          autoRotate={false}
+          showMarkers={true}
+          onMarkerClick={(locationIndex) => {
+            if (locations[locationIndex]) {
+              handleLocationSelect(locations[locationIndex]);
+            }
+          }}
+        />
         
         {/* Globe instructions */}
         <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 text-white/60 text-sm">

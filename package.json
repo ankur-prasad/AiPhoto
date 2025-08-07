@@ -12,6 +12,7 @@
     "@react-three/drei": "^9.92.7",
     "@react-three/fiber": "^8.15.12",
     "@types/d3": "^7.4.3",
+    "cobe": "^0.6.4",
     "d3": "^7.9.0",
     "framer-motion": "^10.16.4",
     "gsap": "^3.12.2",
