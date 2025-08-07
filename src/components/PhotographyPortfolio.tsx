@@ -7,6 +7,7 @@ import dynamic from 'next/dynamic';
 import { Location } from '@/data/types';
 import { locations } from '@/data/locations';
 import InteractiveKnowledgeMap from './InteractiveKnowledgeMap';
+import AISelectionPage from './AISelectionPage';
 import AnimatedBorder from './AnimatedBorder';
 
 // Dynamically import GlobeView to avoid SSR issues with Three.js
@@ -21,7 +22,7 @@ const GlobeView = dynamic(() => import('./GlobeView'), {
 
 const PhotographyPortfolio: React.FC = () => {
   const [showLoading, setShowLoading] = useState(true);
-  const [currentView, setCurrentView] = useState<'landing' | 'selection' | 'gallery' | 'globe' | 'ai'>('landing');
+  const [currentView, setCurrentView] = useState<'landing' | 'selection' | 'gallery' | 'globe' | 'ai' | 'ai-selection' | 'interactive-map'>('landing');
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
@@ -146,7 +147,7 @@ const PhotographyPortfolio: React.FC = () => {
       
       // Short delay to start the fade-out
       addTimeout(() => {
-        setCurrentView('ai');
+        setCurrentView('ai-selection');
         setIsTransitioning(false);
       }, 500);
     }, 2500); // Wait for border animation to complete before transitioning
@@ -165,8 +166,8 @@ const PhotographyPortfolio: React.FC = () => {
   };
 
   const handleBackClick = () => {
-    // Only trigger reverse animation when coming back from selection or AI views
-    if (currentView === 'selection' || currentView === 'ai') {
+    // Only trigger reverse animation when coming back from selection, AI selection, or interactive map views
+    if (currentView === 'selection' || currentView === 'ai-selection' || currentView === 'interactive-map') {
       // Clear any existing timeouts from forward animations
       clearAllTimeouts();
       
@@ -265,8 +266,26 @@ const PhotographyPortfolio: React.FC = () => {
   };
 
   const handleNavGoAI = () => {
-    if (currentView !== 'ai') {
+    if (currentView !== 'ai-selection') {
       handleEnterAI();
+    }
+  };
+
+  const handleOpenInteractiveMap = () => {
+    setIsTransitioning(true);
+    
+    setTimeout(() => {
+      setCurrentView('interactive-map');
+      setTimeout(() => {
+        setIsTransitioning(false);
+      }, 100);
+    }, 500);
+  };
+
+  const handleOpenTheoryOfEverything = () => {
+    // Navigate to the Theory of Everything page
+    if (typeof window !== 'undefined') {
+      window.location.href = '/theory-of-everything';
     }
   };
 
@@ -356,6 +375,23 @@ const PhotographyPortfolio: React.FC = () => {
                 onSwitchToGallery={handleSwitchView}
                 isTransitioning={isTransitioning}
               />
+            </div>
+          )}
+          
+          {currentView === 'ai-selection' && (
+            <div className="absolute inset-0 z-10">
+              <AISelectionPage
+                onBackClick={handleBackClick}
+                onOpenInteractiveMap={handleOpenInteractiveMap}
+                onOpenTheoryOfEverything={handleOpenTheoryOfEverything}
+                isTransitioning={isTransitioning}
+              />
+            </div>
+          )}
+          
+          {currentView === 'interactive-map' && (
+            <div className="absolute inset-0 z-10">
+              <InteractiveKnowledgeMap onBackClick={handleBackClick} />
             </div>
           )}
           

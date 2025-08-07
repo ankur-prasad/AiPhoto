@@ -11,7 +11,7 @@ interface LandingPageProps {
   shouldReverseDivider?: boolean;
   lastClickedSide?: 'left' | 'right' | null;
   hideLandingText?: boolean;
-  currentView?: 'landing' | 'selection' | 'gallery' | 'globe' | 'ai';
+  currentView?: 'landing' | 'selection' | 'gallery' | 'globe' | 'ai' | 'ai-selection' | 'interactive-map';
   isNavOpen: boolean;
   onNavToggle: () => void;
   onGoHome: () => void;

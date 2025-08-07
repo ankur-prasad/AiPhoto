@@ -325,6 +325,24 @@ body {
   background-size: 30px 30px, 60px 60px, 60px 60px;
 }
 
+/* Card component styles */
+.bg-card {
+  background-color: rgba(15, 23, 42, 0.8);
+}
+
+.text-card-foreground {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.text-muted-foreground {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Animation delay utility */
+.animation-delay-2000 {
+  animation-delay: 2s;
+}
+
 /* Navigation fade-in animation */
 @keyframes fade-in {
   from {

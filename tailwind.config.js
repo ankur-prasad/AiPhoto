@@ -7,6 +7,15 @@ module.exports = {
   ],
   theme: {
     extend: {
+      colors: {
+        card: {
+          DEFAULT: 'rgba(15, 23, 42, 0.8)',
+          foreground: 'rgba(255, 255, 255, 0.9)',
+        },
+        muted: {
+          foreground: 'rgba(255, 255, 255, 0.6)',
+        },
+      },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
         'gradient-conic':
