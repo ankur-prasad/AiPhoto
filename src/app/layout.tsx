@@ -22,6 +22,19 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
+      <head>
+        <script dangerouslySetInnerHTML={{
+          __html: `
+            // Set loading class immediately to prevent purple flash
+            document.documentElement.style.setProperty('--loading', 'true');
+            if (typeof document !== 'undefined') {
+              document.addEventListener('DOMContentLoaded', function() {
+                document.body.classList.add('loading');
+              });
+            }
+          `
+        }} />
+      </head>
       <body className={inter.className}>
         <CustomCursor />
         {children}

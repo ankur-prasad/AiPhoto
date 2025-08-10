@@ -38,7 +38,7 @@ const GlobeView: React.FC<GlobeViewProps> = ({
       />
 
       {/* Right Side - Globe Container */}
-      <div className="flex-1 relative bg-gradient-to-br from-slate-900 to-purple-900 flex items-center justify-center">
+      <div className="flex-1 relative bg-gradient-to-br from-slate-900 to-blue-900 flex items-center justify-center">
         {/* COBE Globe */}
         <CobeGlobe 
           className="w-full h-full"

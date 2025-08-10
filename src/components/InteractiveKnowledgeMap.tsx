@@ -91,7 +91,7 @@ export default function InteractiveKnowledgeMap({ onBackClick }: InteractiveKnow
 
   if (windowSize.width === 0) {
     return (
-      <div className="flex items-center justify-center h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900">
+      <div className="flex items-center justify-center h-screen bg-gradient-to-br from-slate-900 via-orange-900/20 to-slate-900">
         <div className="text-white text-lg">Loading Interactive Knowledge Map...</div>
       </div>
     )
@@ -102,7 +102,7 @@ export default function InteractiveKnowledgeMap({ onBackClick }: InteractiveKnow
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5 }}
-      className="flex h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900 overflow-hidden"
+      className="flex h-screen bg-gradient-to-br from-slate-900 via-orange-900/20 to-slate-900 overflow-hidden"
     >
       {/* Scale Navigation Sidebar */}
       <ScaleNavigation />

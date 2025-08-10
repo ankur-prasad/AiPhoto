@@ -268,7 +268,7 @@ export default function KnowledgeVisualization({ width, height }: KnowledgeVisua
         ref={svgRef}
         width={width}
         height={height}
-        className="bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900"
+        className="bg-gradient-to-br from-slate-900 via-orange-900/20 to-slate-900"
       >
         <defs>
           <radialGradient id="nodeGlow" cx="50%" cy="50%" r="50%">

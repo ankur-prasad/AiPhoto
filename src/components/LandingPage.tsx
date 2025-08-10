@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { gsap } from 'gsap';
-import NavigationDivider, { NavigationDividerRef } from './NavigationDivider';
+import { MagnetLines } from './MagnetLines';
 
 interface LandingPageProps {
   onEnterGlobe: () => void;
@@ -11,13 +11,7 @@ interface LandingPageProps {
   shouldReverseDivider?: boolean;
   lastClickedSide?: 'left' | 'right' | null;
   hideLandingText?: boolean;
-  currentView?: 'landing' | 'selection' | 'gallery' | 'globe' | 'ai' | 'ai-selection' | 'interactive-map';
-  isNavOpen: boolean;
-  onNavToggle: () => void;
-  onGoHome: () => void;
-  onGoPhotography: () => void;
-  onGoAI: () => void;
-  onGoTheoryOfEverything: () => void;
+  currentView?: 'landing' | 'selection' | 'gallery' | 'globe' | 'favorites' | 'category' | 'ai' | 'ai-selection' | 'interactive-map';
 }
 
 const LandingPage: React.FC<LandingPageProps> = ({ 
@@ -27,18 +21,12 @@ const LandingPage: React.FC<LandingPageProps> = ({
   shouldReverseDivider = false,
   lastClickedSide = null,
   hideLandingText = false,
-  currentView = 'landing',
-  isNavOpen,
-  onNavToggle,
-  onGoHome,
-  onGoPhotography,
-  onGoAI,
-  onGoTheoryOfEverything
+  currentView = 'landing'
 }) => {
   const [isRightHovered, setIsRightHovered] = useState(false);
   const [isLeftHovered, setIsLeftHovered] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
-  const navigationDividerRef = useRef<NavigationDividerRef>(null);
+  const dividerRef = useRef<HTMLDivElement>(null);
   
   // Add state to track if a side has been clicked
   const [rightClicked, setRightClicked] = useState(false);
@@ -102,7 +90,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
       }
       
       // If no interaction is happening, restart tutorial timer
-      if (!isNavOpen && !rightClicked && !leftClicked && !showTutorial && !tutorialFading) {
+      if (!rightClicked && !leftClicked && !showTutorial && !tutorialFading) {
         startTutorialTimer();
       }
     };
@@ -115,7 +103,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
         clearTimeout(tutorialTimeoutRef.current);
       }
     };
-  }, [isNavOpen, rightClicked, leftClicked, showTutorial, tutorialFading, hideTutorial]);
+  }, [rightClicked, leftClicked, showTutorial, tutorialFading, hideTutorial]);
 
   // Reset click states when shouldReverseDivider is true (coming back to landing)
   useEffect(() => {
@@ -131,138 +119,47 @@ const LandingPage: React.FC<LandingPageProps> = ({
 
   // Reverse divider animation when coming back to landing
   useEffect(() => {
-    if (shouldReverseDivider && navigationDividerRef.current && lastClickedSide) {
-      reverseDividerAnimation(lastClickedSide);
+    if (shouldReverseDivider) {
+      // Reset click states when coming back to landing
+      setRightClicked(false);
+      setLeftClicked(false);
+      setIsRightHovered(false);
+      setIsLeftHovered(false);
+      
+      // Trigger reverse animation
+      if (lastClickedSide) {
+        reverseDividerAnimation(lastClickedSide);
+      }
     }
   }, [shouldReverseDivider, lastClickedSide]);
 
-  // Navigation animation with black glow - when nav opens
-  useEffect(() => {
-    if (!navigationDividerRef.current) return;
-    
-    // Hide tutorial when navigation opens
-    if (isNavOpen && showTutorial) {
-      hideTutorial();
-    }
-    
-    const dividerRef = navigationDividerRef.current.getDividerRef();
-    const navGlowRef = navigationDividerRef.current.getNavGlowRef();
-    const navButtonRef = navigationDividerRef.current.getNavButtonRef();
-
-    if (!dividerRef || !navGlowRef || !navButtonRef) return;
-
-    if (isNavOpen) {
-      // Original black glow animation - glow appears in divider, then divider expands
-      const tl = gsap.timeline();
-      
-      // Step 1: Show black glow at nav button position
-      tl.to(navGlowRef, {
-        opacity: 1,
-        duration: 0.3,
-        ease: 'power2.out'
-      })
-      
-      // Step 2: Expand black glow vertically first (like drawing in the divider)
-      .to(navGlowRef, {
-        height: '100vh',
-        duration: 0.6,
-        ease: 'power2.inOut'
-      }, 0.1)
-      
-      // Step 3: After glow is drawn, expand divider width
-      .to(dividerRef, {
-        width: '100vw',
-        duration: 0.8,
-        ease: 'power2.inOut'
-      }, 0.7);
-      
-    } else {
-      // Closing animation - reverse the sequence
-      const tl = gsap.timeline();
-      
-      // Step 1: Shrink divider width first
-      tl.to(dividerRef, {
-        width: '8px',
-        duration: 0.6,
-        ease: 'power2.inOut'
-      })
-      
-      // Step 2: Shrink black glow height back to nav button
-      .to(navGlowRef, {
-        height: '20px',
-        duration: 0.4,
-        ease: 'power2.in'
-      }, 0.2)
-      
-      // Step 3: Finally fade out glow
-      .to(navGlowRef, {
-        opacity: 0,
-        duration: 0.2,
-        ease: 'power2.in'
-      }, 0.6);
-    }
-  }, [isNavOpen, showTutorial, hideTutorial]);
-
-  const handleLeftHover = () => {
-    if (!isTransitioning && !rightClicked && !leftClicked && !isNavOpen) {
-      setIsLeftHovered(true);
-      // Hide tutorial when user starts interacting
-      if (showTutorial) {
-        hideTutorial();
-      }
-    }
-  };
-
-  const handleLeftLeave = () => {
-    if (!isTransitioning && !rightClicked && !leftClicked && !isNavOpen) {
-      setIsLeftHovered(false);
-    }
-  };
-
-  const handleRightHover = () => {
-    if (!isTransitioning && !rightClicked && !leftClicked && !isNavOpen) {
-      setIsRightHovered(true);
-      // Hide tutorial when user starts interacting
-      if (showTutorial) {
-        hideTutorial();
-      }
-    }
-  };
-
-  const handleRightLeave = () => {
-    if (!isTransitioning && !rightClicked && !leftClicked && !isNavOpen) {
-      setIsRightHovered(false);
-    }
-  };
-
-  // Restore original divider slide animations
+  // Divider animation functions
   const animateDividerForPhotoClick = () => {
-    if (!navigationDividerRef.current) return;
+    if (!dividerRef.current) return;
     
-    const dividerRef = navigationDividerRef.current.getDividerRef();
-    if (!dividerRef) return;
+    const divider = dividerRef.current;
 
     // Create a timeline for synchronized animations
     const tl = gsap.timeline({
       onComplete: () => {
         // Stop the pulsing animation after transition completes
-        if (dividerRef) {
-          dividerRef.style.animation = 'none';
-          dividerRef.style.boxShadow = '0 0 8px rgba(255, 255, 255, 0.4)'; // Static glow effect
+        if (divider) {
+          divider.style.animation = 'none';
+          divider.style.boxShadow = '0 0 8px rgba(255, 255, 255, 0.4)'; // Static glow effect
         }
       }
     });
     
     // Switch to enhanced glow during animation
-    dividerRef.style.animation = 'enhancedDividerGlow 1.5s infinite ease-in-out';
+    divider.style.animation = 'enhancedDividerGlow 1.5s infinite ease-in-out';
     
-    // Move divider from center to left edge and keep it visible - no bounce
-    tl.to(dividerRef, {
+    // Move divider from center to left edge and keep it visible
+    tl.to(divider, {
       left: '0',
       transform: 'translateX(0)',
       duration: 1,
       ease: 'power2.inOut',
-      opacity: 1 // Keep divider visible
+      opacity: 1
     });
     
     // Animate the left side to move with divider
@@ -271,7 +168,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
       opacity: 0,
       duration: 1,
       ease: 'power2.inOut'
-    }, 0); // Start at the same time as the divider
+    }, 0);
     
     // Animate the right side to expand
     tl.to('.right-side', {
@@ -280,36 +177,35 @@ const LandingPage: React.FC<LandingPageProps> = ({
       x: '-50%', // Move to center
       duration: 1,
       ease: 'power2.inOut'
-    }, 0); // Start at the same time as the divider
+    }, 0);
   };
   
   const animateDividerForAIClick = () => {
-    if (!navigationDividerRef.current) return;
+    if (!dividerRef.current) return;
     
-    const dividerRef = navigationDividerRef.current.getDividerRef();
-    if (!dividerRef) return;
+    const divider = dividerRef.current;
 
     // Create a timeline for synchronized animations
     const tl = gsap.timeline({
       onComplete: () => {
         // Stop the pulsing animation after transition completes
-        if (dividerRef) {
-          dividerRef.style.animation = 'none';
-          dividerRef.style.boxShadow = '0 0 8px rgba(255, 255, 255, 0.4)'; // Static glow effect
+        if (divider) {
+          divider.style.animation = 'none';
+          divider.style.boxShadow = '0 0 8px rgba(255, 255, 255, 0.4)'; // Static glow effect
         }
       }
     });
     
     // Switch to enhanced glow during animation
-    dividerRef.style.animation = 'enhancedDividerGlow 1.5s infinite ease-in-out';
+    divider.style.animation = 'enhancedDividerGlow 1.5s infinite ease-in-out';
     
-    // Move the divider from center to right edge and keep it visible - no bounce
-    tl.to(dividerRef, {
+    // Move the divider from center to right edge and keep it visible
+    tl.to(divider, {
       left: '100%',
       transform: 'translateX(-100%)',
       duration: 1,
       ease: 'power2.inOut',
-      opacity: 1 // Keep divider visible
+      opacity: 1
     });
     
     // Animate the right side to move with divider
@@ -318,7 +214,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
       opacity: 0,
       duration: 1,
       ease: 'power2.inOut'
-    }, 0); // Start at the same time as the divider
+    }, 0);
     
     // Animate the left side to expand
     tl.to('.left-side', {
@@ -327,25 +223,24 @@ const LandingPage: React.FC<LandingPageProps> = ({
       x: '50%', // Move to center
       duration: 1,
       ease: 'power2.inOut'
-    }, 0); // Start at the same time as the divider
+    }, 0);
   };
 
-  // Reverse animation function - restore original functionality
+  // Reverse animation function
   const reverseDividerAnimation = (side: 'left' | 'right') => {
-    if (!navigationDividerRef.current) return;
+    if (!dividerRef.current) return;
     
-    const dividerRef = navigationDividerRef.current.getDividerRef();
-    if (!dividerRef) return;
+    const divider = dividerRef.current;
 
     // Kill any existing animations first
-    gsap.killTweensOf(dividerRef);
+    gsap.killTweensOf(divider);
     gsap.killTweensOf('.left-side');
     gsap.killTweensOf('.right-side');
     
     // Ensure divider is visible and has enhanced glow during reverse animation
-    dividerRef.style.animation = 'enhancedDividerGlow 1.5s infinite ease-in-out';
-    dividerRef.style.opacity = '1';
-    dividerRef.style.visibility = 'visible';
+    divider.style.animation = 'enhancedDividerGlow 1.5s infinite ease-in-out';
+    divider.style.opacity = '1';
+    divider.style.visibility = 'visible';
     
     const tl = gsap.timeline({
       onComplete: () => {
@@ -356,9 +251,9 @@ const LandingPage: React.FC<LandingPageProps> = ({
         setIsLeftHovered(false);
         
         // Restore original pulsing animation and center position
-        if (dividerRef) {
-          dividerRef.style.animation = 'dividerGlow 3s infinite ease-in-out';
-          gsap.set(dividerRef, {
+        if (divider) {
+          divider.style.animation = 'dividerGlow 3s infinite ease-in-out';
+          gsap.set(divider, {
             left: '50%',
             transform: 'translateX(-50%)',
             opacity: 1,
@@ -372,11 +267,11 @@ const LandingPage: React.FC<LandingPageProps> = ({
       }
     });
     
-    // Animate the divider back to center (match forward animation timing)
-    tl.to(dividerRef, {
+    // Animate the divider back to center
+    tl.to(divider, {
       left: '50%',
       transform: 'translateX(-50%)',
-      duration: 1, // Match forward animation duration
+      duration: 1,
       ease: 'power2.inOut',
       opacity: 1
     });
@@ -390,7 +285,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
         paddingRight: '',
         duration: 1,
         ease: 'power2.inOut'
-      }, 0); // Start at the same time as the divider
+      }, 0);
       
       // Right side returns to normal
       tl.to('.right-side', {
@@ -409,7 +304,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
         paddingLeft: '',
         duration: 1,
         ease: 'power2.inOut'
-      }, 0); // Start at the same time as the divider
+      }, 0);
       
       // Left side returns to normal
       tl.to('.left-side', {
@@ -422,41 +317,71 @@ const LandingPage: React.FC<LandingPageProps> = ({
     }
   };
 
+  const handleLeftHover = () => {
+    if (!isTransitioning && !rightClicked && !leftClicked) {
+      setIsLeftHovered(true);
+      // Hide tutorial when user starts interacting
+      if (showTutorial) {
+        hideTutorial();
+      }
+    }
+  };
+
+  const handleLeftLeave = () => {
+    if (!isTransitioning && !rightClicked && !leftClicked) {
+      setIsLeftHovered(false);
+    }
+  };
+
+  const handleRightHover = () => {
+    if (!isTransitioning && !rightClicked && !leftClicked) {
+      setIsRightHovered(true);
+      // Hide tutorial when user starts interacting
+      if (showTutorial) {
+        hideTutorial();
+      }
+    }
+  };
+
+  const handleRightLeave = () => {
+    if (!isTransitioning && !rightClicked && !leftClicked) {
+      setIsRightHovered(false);
+    }
+  };
+
   const handlePhotoClick = () => {
-    if (!isTransitioning && !rightClicked && !leftClicked && !isNavOpen) {
+    if (!isTransitioning && !rightClicked && !leftClicked) {
       // When clicked, ensure PHOTOGRAPHY text is shown and stays that way
       setIsRightHovered(true);
       setRightClicked(true); // Mark as clicked to prevent hover state changes
       
       // Make sure the divider has the pulsing animation before we start the transition
-      if (navigationDividerRef.current) {
-        const dividerRef = navigationDividerRef.current.getDividerRef();
-        if (dividerRef) {
-          dividerRef.style.animation = 'dividerGlow 3s infinite ease-in-out';
-        }
+      if (dividerRef.current) {
+        dividerRef.current.style.animation = 'dividerGlow 3s infinite ease-in-out';
       }
       
+      // Trigger the divider animation
       animateDividerForPhotoClick();
+      
       // Trigger the parent callback
       onEnterGlobe();
     }
   };
 
   const handleAIClick = () => {
-    if (!isTransitioning && !rightClicked && !leftClicked && !isNavOpen) {
+    if (!isTransitioning && !rightClicked && !leftClicked) {
       // When clicked, ensure AI text is shown and stays that way
       setIsLeftHovered(true);
       setLeftClicked(true); // Mark as clicked to prevent hover state changes
       
       // Make sure the divider has the pulsing animation before we start the transition
-      if (navigationDividerRef.current) {
-        const dividerRef = navigationDividerRef.current.getDividerRef();
-        if (dividerRef) {
-          dividerRef.style.animation = 'dividerGlow 3s infinite ease-in-out';
-        }
+      if (dividerRef.current) {
+        dividerRef.current.style.animation = 'dividerGlow 3s infinite ease-in-out';
       }
       
+      // Trigger the divider animation
       animateDividerForAIClick();
+      
       // Trigger the callback
       onAIClick();
     }
@@ -464,8 +389,73 @@ const LandingPage: React.FC<LandingPageProps> = ({
 
   return (
     <div className={`relative h-full flex ${isTransitioning ? 'opacity-0' : 'opacity-100'} transition-opacity duration-1000`}>
+      {/* MagnetLines background - only show when on landing page and not during animations */}
+      {currentView === 'landing' && !rightClicked && !leftClicked && !hideLandingText && (
+        <div className="fixed inset-0 pointer-events-none z-0">
+          <svg className="absolute inset-0 w-full h-full">
+            <defs>
+              <mask id="ovalMask">
+                <rect width="100%" height="100%" fill="black" />
+                <ellipse 
+                  cx="50%" 
+                  cy="50%" 
+                  rx="35%" 
+                  ry="18%" 
+                  fill="white"
+                />
+              </mask>
+            </defs>
+          </svg>
+          <div style={{ mask: 'url(#ovalMask)', WebkitMask: 'url(#ovalMask)' }}>
+            <MagnetLines
+              rows={12}
+              columns={20}
+              containerSize="100%"
+              lineColor="rgba(255, 255, 255, 0.15)"
+              lineWidth="3px"
+              lineHeight="30px"
+              baseAngle={-15}
+              className="opacity-60"
+              style={{ width: '100vw', height: '100vh' }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Oval border outline - split into left and right halves */}
+      {currentView === 'landing' && !rightClicked && !leftClicked && !hideLandingText && (
+        <div className="fixed inset-0 pointer-events-none z-5">
+          <svg className="w-full h-full">
+            {/* Left half of oval */}
+            <ellipse 
+              cx="50%" 
+              cy="50%" 
+              rx="35%" 
+              ry="18%" 
+              fill="none"
+              stroke="rgba(59, 130, 246, 0.15)"
+              strokeWidth="2"
+              className="opacity-40"
+              clipPath="polygon(0% 0%, 50% 0%, 50% 100%, 0% 100%)"
+            />
+            {/* Right half of oval */}
+            <ellipse 
+              cx="50%" 
+              cy="50%" 
+              rx="35%" 
+              ry="18%" 
+              fill="none"
+              stroke="rgba(251, 146, 60, 0.15)"
+              strokeWidth="2"
+              className="opacity-40"
+              clipPath="polygon(50% 0%, 100% 0%, 100% 100%, 50% 100%)"
+            />
+          </svg>
+        </div>
+      )}
+      
       {/* Tutorial tooltip */}
-      {showTutorial && isMounted && !isNavOpen && !rightClicked && !leftClicked && (
+      {showTutorial && isMounted && !rightClicked && !leftClicked && (
         <div 
           className="fixed z-[10000] pointer-events-none"
           style={{
@@ -502,10 +492,17 @@ const LandingPage: React.FC<LandingPageProps> = ({
         <div className="w-full flex relative">
           {/* Left Side - ANKUR/AI */}
           <div className="left-side flex-1 flex items-center justify-end pr-8 relative z-10">
-            {/* Hover area - expanded to cover text areas */}
+            {/* Oval-shaped hover area - left half only */}
             <div 
-              className="absolute inset-0 cursor-pointer"
-              style={{ top: '15%', bottom: '15%' }}
+              className="absolute cursor-pointer"
+              style={{
+                left: '15%',
+                right: '0%',
+                top: '32%',
+                bottom: '32%',
+                borderRadius: '50% 0 0 50%',
+                clipPath: 'ellipse(70% 36% at 35% 50%)'
+              }}
               onMouseEnter={handleLeftHover}
               onMouseLeave={handleLeftLeave}
               onClick={handleAIClick}
@@ -514,9 +511,8 @@ const LandingPage: React.FC<LandingPageProps> = ({
               <div className="relative h-[1.5em] mb-8">
                 <p className={`text-sm sm:text-base md:text-lg text-white/70 tracking-wider transition-all duration-300 absolute top-0 right-0 ${
                   hideLandingText ? 'opacity-0' :
-                  isNavOpen ? 'opacity-0' :
                   isLeftHovered ? 'opacity-100 transform translate-y-0' : 'opacity-0 transform translate-y-4'
-                } ${isNavOpen ? 'blur-sm z-10' : 'z-20'}`}>EXPLORE MY</p>
+                }`}>EXPLORE MY</p>
               </div>
               <div className="flex flex-col items-end">
                 <div 
@@ -528,16 +524,15 @@ const LandingPage: React.FC<LandingPageProps> = ({
                         hideLandingText ? 'opacity-0' : 
                         isRightHovered ? 'opacity-0' :
                         isLeftHovered ? 'opacity-0 transform -translate-y-4' : 'opacity-100 transform translate-y-0'
-                      } ${isNavOpen ? 'blur-sm opacity-30 z-10' : 'z-20'}`}
+                      }`}
                     >
                       ANKUR
                     </h1>
                     <h1 
                       className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 right-0 transition-all duration-300 ${
                         hideLandingText ? 'opacity-0' :
-                        isNavOpen ? 'opacity-0' :
                         isLeftHovered ? 'opacity-100 transform translate-y-0' : 'opacity-0 transform translate-y-4'
-                      } ${isNavOpen ? 'blur-sm z-10' : 'z-20'}`}
+                      }`}
                     >
                       AI
                     </h1>
@@ -546,34 +541,50 @@ const LandingPage: React.FC<LandingPageProps> = ({
                 <div className="relative h-[1.5em] mt-8">
                   <p className={`text-xs sm:text-sm text-white/50 tracking-widest transition-all duration-300 absolute top-0 right-0 whitespace-nowrap ${
                     hideLandingText ? 'opacity-0' : 
-                    isNavOpen ? 'opacity-0' :
                     isRightHovered ? 'opacity-0' : 'opacity-100'
-                  } ${isNavOpen ? 'blur-sm z-10' : 'z-20'}`}>WEBSITE</p>
+                  }`}>WEBSITE</p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Navigation Divider Component */}
-          <NavigationDivider
-            ref={navigationDividerRef}
-            isNavOpen={isNavOpen}
-            onToggle={onNavToggle}
-            onGoHome={onGoHome}
-            onGoPhotography={onGoPhotography}
-            onGoAI={onGoAI}
-            onGoTheoryOfEverything={onGoTheoryOfEverything}
-            hideLandingText={hideLandingText}
-            isLeftHovered={isLeftHovered}
-            isRightHovered={isRightHovered}
-          />
+          {/* Simple center divider - with animation */}
+          <div 
+            ref={dividerRef}
+            className="bg-gradient-to-b from-transparent via-white/30 to-transparent backdrop-blur-sm absolute left-1/2 -translate-x-1/2 top-0 bottom-0 divider-glow transition-opacity z-20"
+            style={{ 
+              width: '8px',
+              willChange: 'width',
+              opacity: 1,
+              animation: 'dividerGlow 3s infinite ease-in-out'
+            }}
+          >
+            <div className="absolute inset-0 bg-white/10 backdrop-blur-sm"></div>
+            
+            {/* DISCOVER text centered on divider */}
+            <div className={`absolute left-1/2 top-1/2 -translate-x-1/2 text-center transition-all duration-500 ${
+              hideLandingText ? 'opacity-0' : 
+              (isLeftHovered || isRightHovered) ? 'opacity-0' : 'opacity-100'
+            } z-15`}
+            style={{ marginTop: '-80px' }}
+            >
+              <p className="text-lg sm:text-xl md:text-2xl lg:text-3xl text-white/70 tracking-wider whitespace-nowrap">DISCOVER</p>
+            </div>
+          </div>
 
           {/* Right Side - PRASAD/PHOTOGRAPHY + Earth Horizon */}
           <div className="right-side flex-1 flex items-center justify-start pl-8 relative">
-            {/* Hover area - expanded to cover text areas */}
+            {/* Oval-shaped hover area - right half only */}
             <div 
-              className="absolute inset-0 cursor-pointer"
-              style={{ top: '15%', bottom: '15%' }}
+              className="absolute cursor-pointer"
+              style={{
+                left: '0%',
+                right: '15%',
+                top: '32%',
+                bottom: '32%',
+                borderRadius: '0 50% 50% 0',
+                clipPath: 'ellipse(70% 36% at 65% 50%)'
+              }}
               onMouseEnter={handleRightHover}
               onMouseLeave={handleRightLeave}
               onClick={handlePhotoClick}
@@ -582,9 +593,8 @@ const LandingPage: React.FC<LandingPageProps> = ({
             <div className="text-left relative z-10 pointer-events-none">
               <p className={`text-sm sm:text-base md:text-lg text-white/70 mb-8 tracking-wider transition-all duration-300 ${
                 hideLandingText ? 'opacity-0' : 
-                isNavOpen ? 'opacity-0' :
                 isRightHovered ? 'opacity-100' : 'opacity-0'
-              } ${isNavOpen ? 'blur-sm z-10' : 'z-20'}`}>EXPLORE MY</p>
+              }`}>EXPLORE MY</p>
               <div className="flex flex-col items-start">
                 <div 
                   className="relative h-[1.1em] mb-8"
@@ -595,16 +605,15 @@ const LandingPage: React.FC<LandingPageProps> = ({
                         hideLandingText ? 'opacity-0' :
                         isLeftHovered ? 'opacity-0' :
                         isRightHovered ? 'opacity-0 transform -translate-y-4' : 'opacity-100 transform translate-y-0'
-                      } ${isNavOpen ? 'blur-sm opacity-30 z-10' : 'z-20'}`}
+                      }`}
                     >
                       PRASAD
                     </h1>
                     <h1 
                       className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 left-0 whitespace-nowrap transition-all duration-300 ${
                         hideLandingText ? 'opacity-0' :
-                        isNavOpen ? 'opacity-0' :
                         isRightHovered ? 'opacity-100 transform translate-y-0' : 'opacity-0 transform translate-y-4'
-                      } ${isNavOpen ? 'blur-sm z-10' : 'z-20'}`}
+                      }`}
                     >
                       PHOTOGRAPHY
                     </h1>
@@ -613,9 +622,8 @@ const LandingPage: React.FC<LandingPageProps> = ({
                 <div className="relative h-[1.5em] mt-8">
                   <p className={`text-xs sm:text-sm text-white/50 tracking-widest transition-all duration-300 absolute top-0 left-0 ${
                     hideLandingText ? 'opacity-0' : 
-                    isNavOpen ? 'opacity-0' :
                     isLeftHovered ? 'opacity-0' : 'opacity-100'
-                  } ${isNavOpen ? 'blur-sm z-10' : 'z-20'}`}>PORTFOLIO</p>
+                  }`}>PORTFOLIO</p>
                 </div>
               </div>
             </div>

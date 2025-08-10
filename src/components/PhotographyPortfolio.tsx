@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import LandingPage from './LandingPage';
 import ViewSelection from './ViewSelection';
 import GalleryView from './GalleryView';
+import FavoritesView from './FavoritesView';
+import CategoryView from './CategoryView';
 import LoadingExperience from './LoadingExperience';
 import dynamic from 'next/dynamic';
 import { Location } from '@/data/types';
@@ -22,7 +24,7 @@ const GlobeView = dynamic(() => import('./GlobeView'), {
 
 const PhotographyPortfolio: React.FC = () => {
   const [showLoading, setShowLoading] = useState(true);
-  const [currentView, setCurrentView] = useState<'landing' | 'selection' | 'gallery' | 'globe' | 'ai' | 'ai-selection' | 'interactive-map'>('landing');
+  const [currentView, setCurrentView] = useState<'landing' | 'selection' | 'gallery' | 'globe' | 'favorites' | 'category' | 'ai' | 'ai-selection' | 'interactive-map'>('landing');
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
@@ -32,7 +34,6 @@ const PhotographyPortfolio: React.FC = () => {
   const [shouldReverseDivider, setShouldReverseDivider] = useState(false);
   const [lastClickedSide, setLastClickedSide] = useState<'left' | 'right' | null>(null);
   const [hideLandingText, setHideLandingText] = useState(false);
-  const [isNavOpen, setIsNavOpen] = useState(false);
   
   // Timeout management to prevent conflicts
   const timeoutsRef = useRef<NodeJS.Timeout[]>([]);
@@ -70,9 +71,17 @@ const PhotographyPortfolio: React.FC = () => {
   useEffect(() => {
     setIsMounted(true);
     
+    // Add loading class to body to prevent purple background flash
+    if (typeof document !== 'undefined') {
+      document.body.classList.add('loading');
+    }
+    
     // Cleanup on unmount
     return () => {
       clearAllTimeouts();
+      if (typeof document !== 'undefined') {
+        document.body.classList.remove('loading');
+      }
     };
   }, []);
 
@@ -198,11 +207,11 @@ const PhotographyPortfolio: React.FC = () => {
         resetAllStates();
       }, 3500);
     } else {
-      // Normal back behavior for gallery/globe views
+      // Normal back behavior for gallery/globe/favorites/category views
       setIsTransitioning(true);
       
       addTimeout(() => {
-        if (currentView === 'gallery' || currentView === 'globe') {
+        if (currentView === 'gallery' || currentView === 'globe' || currentView === 'favorites' || currentView === 'category') {
           setCurrentView('selection');
         }
         
@@ -235,6 +244,28 @@ const PhotographyPortfolio: React.FC = () => {
     }, 500);
   };
   
+  const handleSelectFavorites = () => {
+    setIsTransitioning(true);
+    
+    setTimeout(() => {
+      setCurrentView('favorites');
+      setTimeout(() => {
+        setIsTransitioning(false);
+      }, 100);
+    }, 500);
+  };
+  
+  const handleSelectCategory = () => {
+    setIsTransitioning(true);
+    
+    setTimeout(() => {
+      setCurrentView('category');
+      setTimeout(() => {
+        setIsTransitioning(false);
+      }, 100);
+    }, 500);
+  };
+  
   const handleSwitchView = () => {
     setIsTransitioning(true);
     
@@ -247,30 +278,7 @@ const PhotographyPortfolio: React.FC = () => {
     }, 500);
   };
 
-  // Handle nav menu toggle
-  const handleNavToggle = () => {
-    setIsNavOpen(!isNavOpen);
-  };
-
   // Handle navigation menu actions
-  const handleNavGoHome = () => {
-    clearAllTimeouts();
-    resetAllStates();
-    setCurrentView('landing');
-  };
-
-  const handleNavGoPhotography = () => {
-    if (currentView !== 'selection') {
-      handleEnterPhotography();
-    }
-  };
-
-  const handleNavGoAI = () => {
-    if (currentView !== 'ai-selection') {
-      handleEnterAI();
-    }
-  };
-
   const handleOpenInteractiveMap = () => {
     setIsTransitioning(true);
     
@@ -289,20 +297,18 @@ const PhotographyPortfolio: React.FC = () => {
     }
   };
 
-  const handleNavGoTheoryOfEverything = () => {
-    // Navigate to the Theory of Everything page
-    if (typeof window !== 'undefined') {
-      window.location.href = '/theory-of-everything';
-    }
-  };
-
   // Handle loading completion
   const handleLoadingComplete = () => {
     setShowLoading(false);
+    // Remove loading class and add loaded class to body
+    if (typeof document !== 'undefined') {
+      document.body.classList.remove('loading');
+      document.body.classList.add('loaded');
+    }
   };
 
   return (
-    <div className="h-screen w-full overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative">
+    <div className="h-screen w-full overflow-hidden bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 relative">
       {/* Loading Experience */}
       {showLoading && (
         <LoadingExperience 
@@ -316,7 +322,7 @@ const PhotographyPortfolio: React.FC = () => {
       {/* Animated border that appears after the divider animation */}
       <AnimatedBorder startSide={borderStartSide} isActive={showBorder} reverse={borderReverse} />
       {/* Background atmospheric gradient */}
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-purple-500/10 to-blue-400/20"></div>
+      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-orange-500/10 to-blue-400/20"></div>
       
       {!isMounted ? (
         // Server-side rendering placeholder
@@ -334,12 +340,6 @@ const PhotographyPortfolio: React.FC = () => {
             shouldReverseDivider={shouldReverseDivider}
             lastClickedSide={lastClickedSide}
             hideLandingText={hideLandingText}
-            isNavOpen={isNavOpen}
-            onNavToggle={handleNavToggle}
-            onGoHome={handleNavGoHome}
-            onGoPhotography={handleNavGoPhotography}
-            onGoAI={handleNavGoAI}
-            onGoTheoryOfEverything={handleNavGoTheoryOfEverything}
           />
           
           {/* Overlay other views on top of landing page */}
@@ -348,6 +348,8 @@ const PhotographyPortfolio: React.FC = () => {
               <ViewSelection
                 onSelectGallery={handleSelectGallery}
                 onSelectGlobe={handleSelectGlobe}
+                onSelectFavorites={handleSelectFavorites}
+                onSelectCategory={handleSelectCategory}
                 onBackClick={handleBackClick}
                 isTransitioning={isTransitioning}
               />
@@ -378,6 +380,24 @@ const PhotographyPortfolio: React.FC = () => {
             </div>
           )}
           
+          {currentView === 'favorites' && (
+            <div className="absolute inset-0 z-10">
+              <FavoritesView
+                onBackClick={handleBackClick}
+                isTransitioning={isTransitioning}
+              />
+            </div>
+          )}
+          
+          {currentView === 'category' && (
+            <div className="absolute inset-0 z-10">
+              <CategoryView
+                onBackClick={handleBackClick}
+                isTransitioning={isTransitioning}
+              />
+            </div>
+          )}
+          
           {currentView === 'ai-selection' && (
             <div className="absolute inset-0 z-10">
               <AISelectionPage
@@ -401,92 +421,6 @@ const PhotographyPortfolio: React.FC = () => {
             </div>
           )}
         </>
-      )}
-
-      {/* Global Navigation Button - Always available on all pages */}
-      {currentView !== 'landing' && (
-        <button
-          onClick={handleNavToggle}
-          className="fixed top-6 right-6 z-[100] w-12 h-12 flex items-center justify-center bg-black/30 backdrop-blur-sm border border-white/20 rounded-full hover:scale-110 transition-all duration-300 cursor-pointer group"
-          aria-label="Navigation Menu"
-        >
-          <svg 
-            className={`w-6 h-6 text-white transition-all duration-300 group-hover:text-blue-300 ${
-              isNavOpen ? 'opacity-0 rotate-90 scale-0' : 'opacity-100 rotate-0 scale-100'
-            }`}
-            fill="none" 
-            stroke="currentColor" 
-            viewBox="0 0 24 24"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-          <svg 
-            className={`w-6 h-6 text-white absolute transition-all duration-300 group-hover:text-red-300 ${
-              isNavOpen ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 rotate-90 scale-0'
-            }`}
-            fill="none" 
-            stroke="currentColor" 
-            viewBox="0 0 24 24"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      )}
-
-      {/* Global Navigation Overlay - Available on all pages */}
-      {isNavOpen && (
-        <div className="fixed inset-0 z-[90] bg-black/60 backdrop-blur-lg">
-          {/* Close overlay when clicking background */}
-          <div 
-            className="absolute inset-0"
-            onClick={handleNavToggle}
-          />
-          
-          {/* Menu Items Container */}
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="flex flex-col space-y-6 text-white pointer-events-auto">
-              <button
-                onClick={() => {
-                  handleNavToggle();
-                  setTimeout(() => handleNavGoHome(), 100);
-                }}
-                className="px-12 py-4 text-2xl font-semibold bg-white/10 text-white hover:bg-white hover:text-black rounded-xl transition-all duration-300 border border-white/30 hover:border-white hover:scale-105 backdrop-blur-sm"
-              >
-                🏠 Home
-              </button>
-              
-              <button
-                onClick={() => {
-                  handleNavToggle();
-                  setTimeout(() => handleNavGoPhotography(), 100);
-                }}
-                className="px-12 py-4 text-2xl font-semibold bg-white/10 text-white hover:bg-white hover:text-black rounded-xl transition-all duration-300 border border-white/30 hover:border-white hover:scale-105 backdrop-blur-sm"
-              >
-                📸 Photography
-              </button>
-              
-              <button
-                onClick={() => {
-                  handleNavToggle();
-                  setTimeout(() => handleNavGoAI(), 100);
-                }}
-                className="px-12 py-4 text-2xl font-semibold bg-white/10 text-white hover:bg-white hover:text-black rounded-xl transition-all duration-300 border border-white/30 hover:border-white hover:scale-105 backdrop-blur-sm"
-              >
-                🤖 AI Projects
-              </button>
-              
-              <button
-                onClick={() => {
-                  handleNavToggle();
-                  setTimeout(() => handleNavGoTheoryOfEverything(), 100);
-                }}
-                className="px-12 py-4 text-2xl font-semibold bg-white/10 text-white hover:bg-white hover:text-black rounded-xl transition-all duration-300 border border-white/30 hover:border-white hover:scale-105 backdrop-blur-sm"
-              >
-                🌌 Theory of Everything
-              </button>
-            </div>
-          </div>
-        </div>
       )}
 
       {/* Loading/Transition overlay when needed */}

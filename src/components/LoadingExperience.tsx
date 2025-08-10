@@ -148,8 +148,8 @@ const LoadingExperience: React.FC<LoadingExperienceProps> = ({
           <div className={`bg-black/90 backdrop-blur-sm text-white px-4 py-2 rounded-lg shadow-lg max-w-xs border border-white/20 ${
             tutorialFading ? 'animate-tutorial-fade-out' : 'animate-tutorial-slide-in'
           }`}>
-            <div className="text-sm font-medium">Move me around and explore!</div>
-            <div className="text-xs text-white/70 mt-1">Watch the dots react to your cursor</div>
+            <div className="text-sm font-medium">Move around to interact with the dots</div>
+            <div className="text-xs text-white/70 mt-1">Watch them respond to your cursor</div>
             {/* Arrow pointing to cursor */}
             <div 
               className="absolute w-0 h-0 border-l-[8px] border-r-[8px] border-t-[8px] border-l-transparent border-r-transparent border-t-black/90"

@@ -60,10 +60,10 @@ const AISelectionPage: React.FC<AISelectionPageProps> = ({
           {/* Interactive Knowledge Map Card - Left Side */}
           <div className="w-80">
             <Card 
-              className="group relative overflow-hidden bg-gradient-to-br from-slate-800/90 to-purple-900/90 border-white/30 backdrop-blur-lg hover:border-white/50 transition-all duration-500 cursor-pointer transform hover:scale-105 shadow-2xl"
+              className="group relative overflow-hidden bg-gradient-to-br from-slate-800/90 to-orange-900/90 border-white/30 backdrop-blur-lg hover:border-white/50 transition-all duration-500 cursor-pointer transform hover:scale-105 shadow-2xl"
               onClick={onOpenInteractiveMap}
             >
-              <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-purple-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-orange-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               
               <CardHeader className="relative z-10">
                 <div className="flex items-center space-x-3 mb-4">
@@ -85,7 +85,7 @@ const AISelectionPage: React.FC<AISelectionPageProps> = ({
                 
                 <div className="mt-4 flex flex-wrap gap-2">
                   <span className="px-3 py-1 text-xs bg-blue-500/20 text-blue-300 rounded-full">Interactive</span>
-                  <span className="px-3 py-1 text-xs bg-purple-500/20 text-purple-300 rounded-full">D3.js</span>
+                  <span className="px-3 py-1 text-xs bg-orange-500/20 text-orange-300 rounded-full">D3.js</span>
                   <span className="px-3 py-1 text-xs bg-green-500/20 text-green-300 rounded-full">Knowledge Graphs</span>
                 </div>
               </CardContent>
