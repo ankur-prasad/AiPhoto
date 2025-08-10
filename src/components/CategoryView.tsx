@@ -54,8 +54,8 @@ const CategoryView: React.FC<CategoryViewProps> = ({
       {/* Coming Soon Content */}
       <div className="flex-1 flex items-center justify-center">
         <div className="text-center max-w-2xl px-8">
-          <div className="w-32 h-32 mx-auto mb-8 bg-gradient-to-br from-purple-400/20 to-blue-500/20 rounded-full flex items-center justify-center">
-            <Layers size={60} className="text-purple-400" />
+          <div className="w-32 h-32 mx-auto mb-8 bg-gradient-to-br from-teal-400/30 to-emerald-600/30 rounded-full flex items-center justify-center">
+            <Layers size={60} className="text-teal-300" />
           </div>
           
           <h2 className="text-4xl font-bold text-white mb-6 tracking-wide">Coming Soon</h2>
@@ -65,42 +65,42 @@ const CategoryView: React.FC<CategoryViewProps> = ({
             different themes, subjects, and artistic approaches.
           </p>
           
-          <div className="bg-white/5 backdrop-blur-md rounded-xl border border-white/10 p-8">
+          <div className="bg-stone-100/10 backdrop-blur-md rounded-xl border border-stone-300/20 p-8">
             <h3 className="text-2xl font-semibold text-white mb-4">Planned Categories</h3>
             <div className="grid grid-cols-2 gap-4 text-white/60 text-left max-w-lg mx-auto">
               <div className="space-y-3">
                 <div className="flex items-start">
-                  <span className="text-purple-400 mr-3">▶</span>
+                  <span className="text-teal-300 mr-3">▶</span>
                   Landscapes
                 </div>
                 <div className="flex items-start">
-                  <span className="text-purple-400 mr-3">▶</span>
+                  <span className="text-teal-300 mr-3">▶</span>
                   Portraits
                 </div>
                 <div className="flex items-start">
-                  <span className="text-purple-400 mr-3">▶</span>
+                  <span className="text-teal-300 mr-3">▶</span>
                   Street Photography
                 </div>
                 <div className="flex items-start">
-                  <span className="text-purple-400 mr-3">▶</span>
+                  <span className="text-teal-300 mr-3">▶</span>
                   Architecture
                 </div>
               </div>
               <div className="space-y-3">
                 <div className="flex items-start">
-                  <span className="text-purple-400 mr-3">▶</span>
+                  <span className="text-teal-300 mr-3">▶</span>
                   Nature & Wildlife
                 </div>
                 <div className="flex items-start">
-                  <span className="text-purple-400 mr-3">▶</span>
+                  <span className="text-teal-300 mr-3">▶</span>
                   Travel
                 </div>
                 <div className="flex items-start">
-                  <span className="text-purple-400 mr-3">▶</span>
+                  <span className="text-teal-300 mr-3">▶</span>
                   Abstract
                 </div>
                 <div className="flex items-start">
-                  <span className="text-purple-400 mr-3">▶</span>
+                  <span className="text-teal-300 mr-3">▶</span>
                   Black & White
                 </div>
               </div>

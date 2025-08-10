@@ -54,8 +54,8 @@ const FavoritesView: React.FC<FavoritesViewProps> = ({
       {/* Coming Soon Content */}
       <div className="flex-1 flex items-center justify-center">
         <div className="text-center max-w-2xl px-8">
-          <div className="w-32 h-32 mx-auto mb-8 bg-gradient-to-br from-yellow-400/20 to-orange-500/20 rounded-full flex items-center justify-center">
-            <Star size={60} className="text-yellow-400" />
+          <div className="w-32 h-32 mx-auto mb-8 bg-gradient-to-br from-amber-300/30 to-yellow-500/30 rounded-full flex items-center justify-center">
+            <Star size={60} className="text-amber-300" />
           </div>
           
           <h2 className="text-4xl font-bold text-white mb-6 tracking-wide">Coming Soon</h2>
@@ -65,23 +65,23 @@ const FavoritesView: React.FC<FavoritesViewProps> = ({
             that have captured moments, emotions, and stories closest to my heart.
           </p>
           
-          <div className="bg-white/5 backdrop-blur-md rounded-xl border border-white/10 p-8">
+          <div className="bg-stone-100/10 backdrop-blur-md rounded-xl border border-stone-300/20 p-8">
             <h3 className="text-2xl font-semibold text-white mb-4">What to Expect</h3>
             <ul className="text-white/60 space-y-3 text-left max-w-lg mx-auto">
               <li className="flex items-start">
-                <span className="text-yellow-400 mr-3">★</span>
+                <span className="text-amber-300 mr-3">★</span>
                 Personal stories behind each photograph
               </li>
               <li className="flex items-start">
-                <span className="text-yellow-400 mr-3">★</span>
+                <span className="text-amber-300 mr-3">★</span>
                 Technical insights and creative process
               </li>
               <li className="flex items-start">
-                <span className="text-yellow-400 mr-3">★</span>
+                <span className="text-amber-300 mr-3">★</span>
                 High-resolution viewing experience
               </li>
               <li className="flex items-start">
-                <span className="text-yellow-400 mr-3">★</span>
+                <span className="text-amber-300 mr-3">★</span>
                 Interactive storytelling elements
               </li>
             </ul>

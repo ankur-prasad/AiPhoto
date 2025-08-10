@@ -423,36 +423,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
       )}
 
       {/* Oval border outline - split into left and right halves */}
-      {currentView === 'landing' && !rightClicked && !leftClicked && !hideLandingText && (
-        <div className="fixed inset-0 pointer-events-none z-5">
-          <svg className="w-full h-full">
-            {/* Left half of oval */}
-            <ellipse 
-              cx="50%" 
-              cy="50%" 
-              rx="35%" 
-              ry="18%" 
-              fill="none"
-              stroke="rgba(59, 130, 246, 0.15)"
-              strokeWidth="2"
-              className="opacity-40"
-              clipPath="polygon(0% 0%, 50% 0%, 50% 100%, 0% 100%)"
-            />
-            {/* Right half of oval */}
-            <ellipse 
-              cx="50%" 
-              cy="50%" 
-              rx="35%" 
-              ry="18%" 
-              fill="none"
-              stroke="rgba(251, 146, 60, 0.15)"
-              strokeWidth="2"
-              className="opacity-40"
-              clipPath="polygon(50% 0%, 100% 0%, 100% 100%, 50% 100%)"
-            />
-          </svg>
-        </div>
-      )}
+      {/* Removed oval shapes as requested */}
       
       {/* Tutorial tooltip */}
       {showTutorial && isMounted && !rightClicked && !leftClicked && (
@@ -509,7 +480,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
             />
             <div className="text-right pointer-events-none">
               <div className="relative h-[1.5em] mb-8">
-                <p className={`text-sm sm:text-base md:text-lg text-white/70 tracking-wider transition-all duration-300 absolute top-0 right-0 ${
+                <p className={`text-sm sm:text-base md:text-lg text-white/80 tracking-wider transition-all duration-300 absolute top-0 right-0 ${
                   hideLandingText ? 'opacity-0' :
                   isLeftHovered ? 'opacity-100 transform translate-y-0' : 'opacity-0 transform translate-y-4'
                 }`}>EXPLORE MY</p>
@@ -539,7 +510,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   </div>
                 </div>
                 <div className="relative h-[1.5em] mt-8">
-                  <p className={`text-xs sm:text-sm text-white/50 tracking-widest transition-all duration-300 absolute top-0 right-0 whitespace-nowrap ${
+                  <p className={`text-xs sm:text-sm text-slate-600 tracking-widest transition-all duration-300 absolute top-0 right-0 whitespace-nowrap ${
                     hideLandingText ? 'opacity-0' : 
                     isRightHovered ? 'opacity-0' : 'opacity-100'
                   }`}>WEBSITE</p>
@@ -568,7 +539,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
             } z-15`}
             style={{ marginTop: '-80px' }}
             >
-              <p className="text-lg sm:text-xl md:text-2xl lg:text-3xl text-white/70 tracking-wider whitespace-nowrap">DISCOVER</p>
+              <p className="text-lg sm:text-xl md:text-2xl lg:text-3xl text-white tracking-wider whitespace-nowrap">DISCOVER</p>
             </div>
           </div>
 
@@ -591,7 +562,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
             />
             {/* Text */}
             <div className="text-left relative z-10 pointer-events-none">
-              <p className={`text-sm sm:text-base md:text-lg text-white/70 mb-8 tracking-wider transition-all duration-300 ${
+              <p className={`text-sm sm:text-base md:text-lg text-white/80 mb-8 tracking-wider transition-all duration-300 ${
                 hideLandingText ? 'opacity-0' : 
                 isRightHovered ? 'opacity-100' : 'opacity-0'
               }`}>EXPLORE MY</p>
@@ -620,17 +591,17 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   </div>
                 </div>
                 <div className="relative h-[1.5em] mt-8">
-                  <p className={`text-xs sm:text-sm text-white/50 tracking-widest transition-all duration-300 absolute top-0 left-0 ${
+                  <p className={`text-xs sm:text-sm text-slate-600 tracking-widest transition-all duration-300 absolute top-0 left-0 ${
                     hideLandingText ? 'opacity-0' : 
                     isLeftHovered ? 'opacity-0' : 'opacity-100'
                   }`}>PORTFOLIO</p>
                 </div>
               </div>
             </div>
-            {/* Gradient background instead of globe */}
-            <div className="absolute right-0 top-0 h-full w-1/2 overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-radial from-blue-900/30 to-transparent opacity-50 z-0"></div>
-            </div>
+            {/* Background removed to eliminate visible box */}
+            {/* <div className="absolute right-0 top-0 h-full w-1/2 overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-radial from-teal-800/30 to-transparent opacity-50 z-0"></div>
+            </div> */}
           </div>
         </div>
       )}

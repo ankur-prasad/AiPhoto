@@ -111,7 +111,7 @@ interface GridItemProps {
 const GridItem = ({ area, icon, title, description, onClick }: GridItemProps) => {
   return (
     <li className={cn("min-h-[16rem] list-none cursor-pointer", area)} onClick={onClick}>
-      <div className="relative h-full rounded-[1.25rem] border-[0.75px] border-white/20 p-2 md:rounded-[1.5rem] md:p-3">
+      <div className="relative h-full rounded-[1.25rem] border-[0.75px] border-stone-300/30 p-2 md:rounded-[1.5rem] md:p-3">
         <GlowingEffect
           spread={40}
           glow={true}
@@ -120,10 +120,10 @@ const GridItem = ({ area, icon, title, description, onClick }: GridItemProps) =>
           inactiveZone={0.01}
           borderWidth={3}
         />
-        <div className="relative flex h-full flex-col justify-between gap-6 overflow-hidden rounded-xl border-[0.75px] bg-white/5 backdrop-blur-md p-6 shadow-sm hover:bg-white/10 transition-all duration-300 group">
+        <div className="relative flex h-full flex-col justify-between gap-6 overflow-hidden rounded-xl border-[0.75px] bg-stone-100/10 backdrop-blur-md p-6 shadow-sm hover:bg-stone-100/20 transition-all duration-300 group">
           <div className="relative flex flex-1 flex-col justify-between gap-3">
-            <div className="w-fit rounded-lg border-[0.75px] border-white/20 bg-white/10 p-3">
-              <div className="text-cyan-400 group-hover:text-cyan-300 transition-colors">
+            <div className="w-fit rounded-lg border-[0.75px] border-stone-300/30 bg-stone-200/20 p-3">
+              <div className="text-teal-300 group-hover:text-teal-200 transition-colors">
                 {icon}
               </div>
             </div>

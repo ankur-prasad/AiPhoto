@@ -5,6 +5,7 @@ import GalleryView from './GalleryView';
 import FavoritesView from './FavoritesView';
 import CategoryView from './CategoryView';
 import LoadingExperience from './LoadingExperience';
+import AnimatedGradientBackground from './AnimatedGradientBackground';
 import dynamic from 'next/dynamic';
 import { Location } from '@/data/types';
 import { locations } from '@/data/locations';
@@ -308,7 +309,7 @@ const PhotographyPortfolio: React.FC = () => {
   };
 
   return (
-    <div className="h-screen w-full overflow-hidden bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 relative">
+    <div className="h-screen w-full overflow-hidden bg-slate-900 relative">
       {/* Loading Experience */}
       {showLoading && (
         <LoadingExperience 
@@ -321,8 +322,16 @@ const PhotographyPortfolio: React.FC = () => {
       {/* Animated border */}
       {/* Animated border that appears after the divider animation */}
       <AnimatedBorder startSide={borderStartSide} isActive={showBorder} reverse={borderReverse} />
-      {/* Background atmospheric gradient */}
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-orange-500/10 to-blue-400/20"></div>
+      
+      {/* Animated Gradient Background */}
+      <AnimatedGradientBackground
+        startingGap={100}
+        Breathing={true}
+        animationSpeed={0.008}
+        breathingRange={8}
+        topOffset={0}
+        containerClassName="z-0"
+      />
       
       {!isMounted ? (
         // Server-side rendering placeholder
