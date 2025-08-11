@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { gsap } from 'gsap';
-import { MagnetLines } from './MagnetLines';
+import { DynamicMagnetLines } from './DynamicMagnetLines';
 
 interface LandingPageProps {
   onEnterGlobe: () => void;
@@ -389,7 +389,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
 
   return (
     <div className={`relative h-full flex ${isTransitioning ? 'opacity-0' : 'opacity-100'} transition-opacity duration-1000`}>
-      {/* MagnetLines background - only show when on landing page and not during animations */}
+      {/* DynamicMagnetLines background - only show when on landing page and not during animations */}
       {currentView === 'landing' && !rightClicked && !leftClicked && !hideLandingText && (
         <div className="fixed inset-0 pointer-events-none z-0">
           <svg className="absolute inset-0 w-full h-full">
@@ -407,16 +407,27 @@ const LandingPage: React.FC<LandingPageProps> = ({
             </defs>
           </svg>
           <div style={{ mask: 'url(#ovalMask)', WebkitMask: 'url(#ovalMask)' }}>
-            <MagnetLines
+            <DynamicMagnetLines
               rows={12}
               columns={20}
               containerSize="100%"
-              lineColor="rgba(255, 255, 255, 0.15)"
               lineWidth="3px"
               lineHeight="30px"
               baseAngle={-15}
               className="opacity-60"
               style={{ width: '100vw', height: '100vh' }}
+              gradientColors={[
+                "#f5f5f4", // stone-100 (light beige center)
+                "#5eead4", // teal-200 (light teal)
+                "#14b8a6", // teal-500 (bright teal)
+                "#0f766e", // teal-700 (darker teal)
+                "#475569", // slate-600 (lighter dark)
+                "#374151", // slate-700 (medium dark)
+                "#1e293b", // slate-800 (dark slate)
+                "#0f172a"  // slate-900 (darkest edges)
+              ]}
+              gradientStops={[5, 15, 30, 45, 60, 75, 90, 100]}
+              gradientSize={{ width: 100, height: 120, centerX: 50, centerY: 50 }}
             />
           </div>
         </div>
@@ -480,7 +491,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
             />
             <div className="text-right pointer-events-none">
               <div className="relative h-[1.5em] mb-8">
-                <p className={`text-sm sm:text-base md:text-lg text-white/80 tracking-wider transition-all duration-300 absolute top-0 right-0 ${
+                <p className={`text-sm sm:text-base md:text-lg text-slate-700 tracking-wider transition-all duration-300 absolute top-0 right-0 ${
                   hideLandingText ? 'opacity-0' :
                   isLeftHovered ? 'opacity-100 transform translate-y-0' : 'opacity-0 transform translate-y-4'
                 }`}>EXPLORE MY</p>
@@ -491,7 +502,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                 >
                   <div className="relative w-[8rem] h-[1.1em]">
                     <h1 
-                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 right-0 transition-all duration-300 ${
+                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-slate-800 tracking-wider font-sans absolute top-0 right-0 transition-all duration-300 ${
                         hideLandingText ? 'opacity-0' : 
                         isRightHovered ? 'opacity-0' :
                         isLeftHovered ? 'opacity-0 transform -translate-y-4' : 'opacity-100 transform translate-y-0'
@@ -500,7 +511,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                       ANKUR
                     </h1>
                     <h1 
-                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 right-0 transition-all duration-300 ${
+                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-slate-800 tracking-wider font-sans absolute top-0 right-0 transition-all duration-300 ${
                         hideLandingText ? 'opacity-0' :
                         isLeftHovered ? 'opacity-100 transform translate-y-0' : 'opacity-0 transform translate-y-4'
                       }`}
@@ -522,7 +533,9 @@ const LandingPage: React.FC<LandingPageProps> = ({
           {/* Simple center divider - with animation */}
           <div 
             ref={dividerRef}
-            className="bg-gradient-to-b from-transparent via-white/30 to-transparent backdrop-blur-sm absolute left-1/2 -translate-x-1/2 top-0 bottom-0 divider-glow transition-opacity z-20"
+            className={`bg-gradient-to-b from-transparent via-black/40 to-transparent backdrop-blur-sm absolute left-1/2 -translate-x-1/2 divider-glow transition-all duration-500 ease-in-out z-20 ${
+              isLeftHovered || isRightHovered ? 'top-0 bottom-0' : 'top-[15%] bottom-[15%]'
+            }`}
             style={{ 
               width: '8px',
               willChange: 'width',
@@ -539,7 +552,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
             } z-15`}
             style={{ marginTop: '-80px' }}
             >
-              <p className="text-lg sm:text-xl md:text-2xl lg:text-3xl text-white tracking-wider whitespace-nowrap">DISCOVER</p>
+              <p className="text-lg sm:text-xl md:text-2xl lg:text-3xl text-slate-800 tracking-wider whitespace-nowrap">DISCOVER</p>
             </div>
           </div>
 
@@ -562,7 +575,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
             />
             {/* Text */}
             <div className="text-left relative z-10 pointer-events-none">
-              <p className={`text-sm sm:text-base md:text-lg text-white/80 mb-8 tracking-wider transition-all duration-300 ${
+              <p className={`text-sm sm:text-base md:text-lg text-slate-700 mb-8 tracking-wider transition-all duration-300 ${
                 hideLandingText ? 'opacity-0' : 
                 isRightHovered ? 'opacity-100' : 'opacity-0'
               }`}>EXPLORE MY</p>
@@ -572,7 +585,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                 >
                   <div className="relative w-[20rem] h-[1.1em]">
                     <h1 
-                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 left-0 transition-all duration-300 ${
+                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-slate-800 tracking-wider font-sans absolute top-0 left-0 transition-all duration-300 ${
                         hideLandingText ? 'opacity-0' :
                         isLeftHovered ? 'opacity-0' :
                         isRightHovered ? 'opacity-0 transform -translate-y-4' : 'opacity-100 transform translate-y-0'
@@ -581,7 +594,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                       PRASAD
                     </h1>
                     <h1 
-                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 left-0 whitespace-nowrap transition-all duration-300 ${
+                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-slate-800 tracking-wider font-sans absolute top-0 left-0 whitespace-nowrap transition-all duration-300 ${
                         hideLandingText ? 'opacity-0' :
                         isRightHovered ? 'opacity-100 transform translate-y-0' : 'opacity-0 transform translate-y-4'
                       }`}

@@ -75,21 +75,21 @@ const AnimatedGradientBackground: React.FC<AnimatedGradientBackgroundProps> = ({
    startingGap = 125,
    Breathing = true,
    gradientColors = [
-      "#0f172a", // slate-900 (darkest center)
-      "#1e293b", // slate-800 (dark slate)
-      "#374151", // slate-700 (medium dark)
-      "#475569", // slate-600 (lighter dark)
-      "#0f766e", // teal-700 (darker teal)
-      "#14b8a6", // teal-500 (bright teal)
+      "#f5f5f4", // stone-100 (light beige center)
       "#5eead4", // teal-200 (light teal)
-      "#f5f5f4"  // stone-100 (light beige edges)
+      "#14b8a6", // teal-500 (bright teal)
+      "#0f766e", // teal-700 (darker teal)
+      "#475569", // slate-600 (lighter dark)
+      "#374151", // slate-700 (medium dark)
+      "#1e293b", // slate-800 (dark slate)
+      "#0f172a"  // slate-900 (darkest edges)
    ],
    /**
     * Array of percentage stops corresponding to each color in `gradientColors`.
     * The values should range between 0 and 100.
-    * @default [5, 15, 30, 45, 60, 75, 90, 100]
+    * @default [5, 18, 25, 32, 60, 75, 90, 100]
     */
-   gradientStops = [5, 15, 30, 45, 60, 75, 90, 100],
+   gradientStops = [5, 18, 25, 32, 60, 75, 90, 100],
    animationSpeed = 0.01,
    breathingRange = 8,
    containerStyle = {},
@@ -107,6 +107,7 @@ const AnimatedGradientBackground: React.FC<AnimatedGradientBackgroundProps> = ({
    }
 
    const containerRef = useRef<HTMLDivElement | null>(null);
+   const rightSideRef = useRef<HTMLDivElement | null>(null);
 
    useEffect(() => {
       let animationFrame: number;
@@ -124,10 +125,18 @@ const AnimatedGradientBackground: React.FC<AnimatedGradientBackgroundProps> = ({
             .map((stop, index) => `${gradientColors[index]} ${stop}%`)
             .join(", ");
 
-         const gradient = `radial-gradient(${width}% ${width * 1.2}% at 50% 50%, ${gradientStopsString})`;
+         // Left side gradient - positioned from the center
+         const leftGradient = `radial-gradient(${width * 2}% ${width * 2.4}% at 100% 50%, ${gradientStopsString})`;
+         
+         // Right side gradient - positioned from the center
+         const rightGradient = `radial-gradient(${width * 2}% ${width * 2.4}% at 0% 50%, ${gradientStopsString})`;
 
          if (containerRef.current) {
-            containerRef.current.style.background = gradient;
+            containerRef.current.style.background = leftGradient;
+         }
+         
+         if (rightSideRef.current) {
+            rightSideRef.current.style.background = rightGradient;
          }
 
          animationFrame = requestAnimationFrame(animateGradient);
@@ -155,10 +164,17 @@ const AnimatedGradientBackground: React.FC<AnimatedGradientBackgroundProps> = ({
          }}
          className={`absolute inset-0 overflow-hidden ${containerClassName}`}
       >
+         {/* Left side gradient */}
          <div
             ref={containerRef}
             style={containerStyle}
-            className="absolute inset-0 transition-transform"
+            className="absolute left-0 top-0 bottom-0 w-1/2 transition-transform"
+         />
+         {/* Right side gradient */}
+         <div
+            ref={rightSideRef}
+            style={containerStyle}
+            className="absolute right-0 top-0 bottom-0 w-1/2 transition-transform"
          />
       </motion.div>
    );
