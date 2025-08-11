@@ -325,11 +325,6 @@ const PhotographyPortfolio: React.FC = () => {
       
       {/* Animated Gradient Background */}
       <AnimatedGradientBackground
-        startingGap={100}
-        Breathing={true}
-        animationSpeed={0.008}
-        breathingRange={8}
-        topOffset={0}
         containerClassName="z-0"
       />
       

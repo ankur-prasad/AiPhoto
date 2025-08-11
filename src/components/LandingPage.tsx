@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { gsap } from 'gsap';
+import { motion } from 'framer-motion';
 import { DynamicMagnetLines } from './DynamicMagnetLines';
 
 interface LandingPageProps {
@@ -408,26 +409,13 @@ const LandingPage: React.FC<LandingPageProps> = ({
           </svg>
           <div style={{ mask: 'url(#ovalMask)', WebkitMask: 'url(#ovalMask)' }}>
             <DynamicMagnetLines
-              rows={12}
+              rows={15}
               columns={20}
-              containerSize="100%"
-              lineWidth="3px"
-              lineHeight="30px"
+              lineColor="#efefef"
+              lineWidth="2px"
+              lineHeight="20px"
               baseAngle={-15}
-              className="opacity-60"
-              style={{ width: '100vw', height: '100vh' }}
-              gradientColors={[
-                "#f5f5f4", // stone-100 (light beige center)
-                "#5eead4", // teal-200 (light teal)
-                "#14b8a6", // teal-500 (bright teal)
-                "#0f766e", // teal-700 (darker teal)
-                "#475569", // slate-600 (lighter dark)
-                "#374151", // slate-700 (medium dark)
-                "#1e293b", // slate-800 (dark slate)
-                "#0f172a"  // slate-900 (darkest edges)
-              ]}
-              gradientStops={[5, 15, 30, 45, 60, 75, 90, 100]}
-              gradientSize={{ width: 100, height: 120, centerX: 50, centerY: 50 }}
+              className="opacity-20"
             />
           </div>
         </div>
@@ -491,7 +479,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
             />
             <div className="text-right pointer-events-none">
               <div className="relative h-[1.5em] mb-8">
-                <p className={`text-sm sm:text-base md:text-lg text-slate-700 tracking-wider transition-all duration-300 absolute top-0 right-0 ${
+                <p className={`text-sm sm:text-base md:text-lg text-white/70 tracking-wider transition-all duration-300 absolute top-0 right-0 ${
                   hideLandingText ? 'opacity-0' :
                   isLeftHovered ? 'opacity-100 transform translate-y-0' : 'opacity-0 transform translate-y-4'
                 }`}>EXPLORE MY</p>
@@ -502,7 +490,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                 >
                   <div className="relative w-[8rem] h-[1.1em]">
                     <h1 
-                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-slate-800 tracking-wider font-sans absolute top-0 right-0 transition-all duration-300 ${
+                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 right-0 transition-all duration-300 ${
                         hideLandingText ? 'opacity-0' : 
                         isRightHovered ? 'opacity-0' :
                         isLeftHovered ? 'opacity-0 transform -translate-y-4' : 'opacity-100 transform translate-y-0'
@@ -511,7 +499,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                       ANKUR
                     </h1>
                     <h1 
-                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-slate-800 tracking-wider font-sans absolute top-0 right-0 transition-all duration-300 ${
+                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-blue-200 tracking-wider font-sans absolute top-0 right-0 transition-all duration-300 ${
                         hideLandingText ? 'opacity-0' :
                         isLeftHovered ? 'opacity-100 transform translate-y-0' : 'opacity-0 transform translate-y-4'
                       }`}
@@ -521,7 +509,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   </div>
                 </div>
                 <div className="relative h-[1.5em] mt-8">
-                  <p className={`text-xs sm:text-sm text-slate-600 tracking-widest transition-all duration-300 absolute top-0 right-0 whitespace-nowrap ${
+                  <p className={`text-xs sm:text-sm text-white/60 tracking-widest transition-all duration-300 absolute top-0 right-0 whitespace-nowrap ${
                     hideLandingText ? 'opacity-0' : 
                     isRightHovered ? 'opacity-0' : 'opacity-100'
                   }`}>WEBSITE</p>
@@ -533,7 +521,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
           {/* Simple center divider - with animation */}
           <div 
             ref={dividerRef}
-            className={`bg-gradient-to-b from-transparent via-black/40 to-transparent backdrop-blur-sm absolute left-1/2 -translate-x-1/2 divider-glow transition-all duration-500 ease-in-out z-20 ${
+            className={`bg-gradient-to-b from-transparent via-white/30 to-transparent backdrop-blur-sm absolute left-1/2 -translate-x-1/2 divider-glow transition-all duration-500 ease-in-out z-20 ${
               isLeftHovered || isRightHovered ? 'top-0 bottom-0' : 'top-[15%] bottom-[15%]'
             }`}
             style={{ 
@@ -543,7 +531,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
               animation: 'dividerGlow 3s infinite ease-in-out'
             }}
           >
-            <div className="absolute inset-0 bg-white/10 backdrop-blur-sm"></div>
+            <div className="absolute inset-0 bg-white/20 backdrop-blur-sm"></div>
             
             {/* DISCOVER text centered on divider */}
             <div className={`absolute left-1/2 top-1/2 -translate-x-1/2 text-center transition-all duration-500 ${
@@ -552,8 +540,115 @@ const LandingPage: React.FC<LandingPageProps> = ({
             } z-15`}
             style={{ marginTop: '-80px' }}
             >
-              <p className="text-lg sm:text-xl md:text-2xl lg:text-3xl text-slate-800 tracking-wider whitespace-nowrap">DISCOVER</p>
+              <p className="text-lg sm:text-xl md:text-2xl lg:text-3xl text-white/80 tracking-wider whitespace-nowrap">DISCOVER</p>
             </div>
+          </div>
+
+          {/* Light beam glow that follows the divider dimensions */}
+          <div className={`absolute left-1/2 -translate-x-1/2 transition-all duration-500 ease-in-out z-10 pointer-events-none ${
+            isLeftHovered || isRightHovered ? 'top-0 bottom-0' : 'top-[15%] bottom-[15%]'
+          }`}>
+            {/* Left side glow emanating from divider */}
+            <div className="absolute top-0 bottom-0 right-0 w-64 h-full pointer-events-none">
+               <motion.div
+                  initial={{ opacity: 0.3 }}
+                  animate={{ opacity: 0.6 }}
+                  transition={{
+                     duration: 3,
+                     ease: "easeInOut",
+                     repeat: Infinity,
+                     repeatType: "reverse",
+                  }}
+                  className="absolute top-0 bottom-0 right-0 w-full h-full bg-gradient-to-l from-blue-400/40 via-blue-500/20 via-blue-600/10 to-transparent pointer-events-none"
+                  style={{
+                    maskImage: 'linear-gradient(to bottom, transparent 0%, white 15%, white 85%, transparent 100%)',
+                    WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, white 15%, white 85%, transparent 100%)'
+                  }}
+               />
+               <motion.div
+                  initial={{ opacity: 0.2 }}
+                  animate={{ opacity: 0.4 }}
+                  transition={{
+                     duration: 3,
+                     ease: "easeInOut",
+                     repeat: Infinity,
+                     repeatType: "reverse",
+                  }}
+                  className="absolute top-0 bottom-0 right-0 w-3/4 h-full bg-gradient-to-l from-blue-300/30 via-blue-400/15 to-transparent blur-sm pointer-events-none"
+                  style={{
+                    maskImage: 'linear-gradient(to bottom, transparent 0%, white 20%, white 80%, transparent 100%)',
+                    WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, white 20%, white 80%, transparent 100%)'
+                  }}
+               />
+            </div>
+            
+            {/* Right side glow emanating from divider */}
+            <div className="absolute top-0 bottom-0 left-0 w-64 h-full pointer-events-none">
+               <motion.div
+                  initial={{ opacity: 0.3 }}
+                  animate={{ opacity: 0.6 }}
+                  transition={{
+                     duration: 3,
+                     ease: "easeInOut",
+                     repeat: Infinity,
+                     repeatType: "reverse",
+                  }}
+                  className="absolute top-0 bottom-0 left-0 w-full h-full bg-gradient-to-r from-orange-400/40 via-orange-500/20 via-orange-600/10 to-transparent pointer-events-none"
+                  style={{
+                    maskImage: 'linear-gradient(to bottom, transparent 0%, white 15%, white 85%, transparent 100%)',
+                    WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, white 15%, white 85%, transparent 100%)'
+                  }}
+               />
+               <motion.div
+                  initial={{ opacity: 0.2 }}
+                  animate={{ opacity: 0.4 }}
+                  transition={{
+                     duration: 4,
+                     ease: "easeInOut",
+                     repeat: Infinity,
+                     repeatType: "reverse",
+                  }}
+                  className="absolute top-0 bottom-0 left-0 w-3/4 h-full bg-gradient-to-r from-orange-300/30 via-orange-400/15 to-transparent blur-sm pointer-events-none"
+                  style={{
+                    maskImage: 'linear-gradient(to bottom, transparent 0%, white 20%, white 80%, transparent 100%)',
+                    WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, white 20%, white 80%, transparent 100%)'
+                  }}
+               />
+            </div>
+            
+            {/* Center bright beam - the actual light source */}
+            <motion.div
+               initial={{ opacity: 0.4 }}
+               animate={{ opacity: 0.8 }}
+               transition={{
+                  duration: 4,
+                  ease: "easeInOut",
+                  repeat: Infinity,
+                  repeatType: "reverse",
+               }}
+               className="absolute top-0 bottom-0 left-1/2 w-1 h-full -translate-x-1/2 bg-gradient-to-b from-transparent via-white/60 via-blue-200/40 via-orange-200/40 via-white/60 to-transparent pointer-events-none"
+               style={{
+                 maskImage: 'linear-gradient(to bottom, transparent 0%, white 10%, white 90%, transparent 100%)',
+                 WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, white 10%, white 90%, transparent 100%)'
+               }}
+            />
+            
+            {/* Additional soft center glow */}
+            <motion.div
+               initial={{ opacity: 0.2 }}
+               animate={{ opacity: 0.4 }}
+               transition={{
+                  duration: 5,
+                  ease: "easeInOut",
+                  repeat: Infinity,
+                  repeatType: "reverse",
+               }}
+               className="absolute top-0 bottom-0 left-1/2 w-8 h-full -translate-x-1/2 bg-gradient-to-b from-transparent via-white/20 via-blue-300/15 via-orange-300/15 via-white/20 to-transparent blur-md pointer-events-none"
+               style={{
+                 maskImage: 'linear-gradient(to bottom, transparent 0%, white 15%, white 85%, transparent 100%)',
+                 WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, white 15%, white 85%, transparent 100%)'
+               }}
+            />
           </div>
 
           {/* Right Side - PRASAD/PHOTOGRAPHY + Earth Horizon */}
@@ -575,7 +670,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
             />
             {/* Text */}
             <div className="text-left relative z-10 pointer-events-none">
-              <p className={`text-sm sm:text-base md:text-lg text-slate-700 mb-8 tracking-wider transition-all duration-300 ${
+              <p className={`text-sm sm:text-base md:text-lg text-white/70 mb-8 tracking-wider transition-all duration-300 ${
                 hideLandingText ? 'opacity-0' : 
                 isRightHovered ? 'opacity-100' : 'opacity-0'
               }`}>EXPLORE MY</p>
@@ -585,7 +680,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                 >
                   <div className="relative w-[20rem] h-[1.1em]">
                     <h1 
-                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-slate-800 tracking-wider font-sans absolute top-0 left-0 transition-all duration-300 ${
+                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 left-0 transition-all duration-300 ${
                         hideLandingText ? 'opacity-0' :
                         isLeftHovered ? 'opacity-0' :
                         isRightHovered ? 'opacity-0 transform -translate-y-4' : 'opacity-100 transform translate-y-0'
@@ -594,7 +689,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                       PRASAD
                     </h1>
                     <h1 
-                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-slate-800 tracking-wider font-sans absolute top-0 left-0 whitespace-nowrap transition-all duration-300 ${
+                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-orange-200 tracking-wider font-sans absolute top-0 left-0 whitespace-nowrap transition-all duration-300 ${
                         hideLandingText ? 'opacity-0' :
                         isRightHovered ? 'opacity-100 transform translate-y-0' : 'opacity-0 transform translate-y-4'
                       }`}
@@ -604,7 +699,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   </div>
                 </div>
                 <div className="relative h-[1.5em] mt-8">
-                  <p className={`text-xs sm:text-sm text-slate-600 tracking-widest transition-all duration-300 absolute top-0 left-0 ${
+                  <p className={`text-xs sm:text-sm text-white/60 tracking-widest transition-all duration-300 absolute top-0 left-0 ${
                     hideLandingText ? 'opacity-0' : 
                     isLeftHovered ? 'opacity-0' : 'opacity-100'
                   }`}>PORTFOLIO</p>

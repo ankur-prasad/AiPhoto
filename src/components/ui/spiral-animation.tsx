@@ -188,28 +188,84 @@ class AnimationController {
         const dotProps = {
             width: 4,
             height: 4,
-            alpha: 1
+            alpha: 1,
+            glowRadius: 0
         }
 
         const expandTimeline = gsap.timeline()
             .to(dotProps, {
-                width: 8, // Final divider width
-                height: this.size, // Full screen height
-                alpha: 0.7, // Divider opacity
+                width: 8, // Final divider width (matches LandingPage)
+                height: this.size * 0.7, // 70% height initially (matches LandingPage normal state)
+                alpha: 0.8, // Divider opacity
+                glowRadius: 32, // Add glow effect
                 duration: 2, // Slower dot-to-divider animation
                 ease: "power2.out",
                 onUpdate: () => {
-                    // Clear canvas and draw expanding divider
+                    // Clear canvas
                     this.ctx.fillStyle = 'black'
                     this.ctx.fillRect(0, 0, this.size, this.size)
                     
-                    // Draw the expanding divider
-                    this.ctx.fillStyle = `rgba(255, 255, 255, ${dotProps.alpha})`
+                    // Calculate divider position (centered vertically like LandingPage)
+                    const dividerHeight = dotProps.height
+                    const dividerY = centerY - dividerHeight / 2
+                    
+                    // Draw glow effect behind divider
+                    if (dotProps.glowRadius > 0) {
+                        const gradient = this.ctx.createLinearGradient(
+                            centerX - dotProps.glowRadius, centerY,
+                            centerX + dotProps.glowRadius, centerY
+                        )
+                        gradient.addColorStop(0, 'transparent')
+                        gradient.addColorStop(0.3, `rgba(255, 255, 255, ${dotProps.alpha * 0.1})`)
+                        gradient.addColorStop(0.5, `rgba(255, 255, 255, ${dotProps.alpha * 0.2})`)
+                        gradient.addColorStop(0.7, `rgba(255, 255, 255, ${dotProps.alpha * 0.1})`)
+                        gradient.addColorStop(1, 'transparent')
+                        
+                        this.ctx.fillStyle = gradient
+                        this.ctx.fillRect(
+                            centerX - dotProps.glowRadius,
+                            dividerY,
+                            dotProps.glowRadius * 2,
+                            dividerHeight
+                        )
+                    }
+                    
+                    // Draw main divider with gradient (matching LandingPage style)
+                    const dividerGradient = this.ctx.createLinearGradient(
+                        centerX, dividerY,
+                        centerX, dividerY + dividerHeight
+                    )
+                    dividerGradient.addColorStop(0, 'transparent')
+                    dividerGradient.addColorStop(0.1, `rgba(0, 0, 0, ${dotProps.alpha * 0.4})`)
+                    dividerGradient.addColorStop(0.5, `rgba(0, 0, 0, ${dotProps.alpha * 0.4})`)
+                    dividerGradient.addColorStop(0.9, `rgba(0, 0, 0, ${dotProps.alpha * 0.4})`)
+                    dividerGradient.addColorStop(1, 'transparent')
+                    
+                    this.ctx.fillStyle = dividerGradient
                     this.ctx.fillRect(
                         centerX - dotProps.width / 2, 
-                        centerY - dotProps.height / 2, 
+                        dividerY, 
                         dotProps.width, 
-                        dotProps.height
+                        dividerHeight
+                    )
+                    
+                    // Draw bright center line (the actual divider)
+                    const centerGradient = this.ctx.createLinearGradient(
+                        centerX, dividerY,
+                        centerX, dividerY + dividerHeight
+                    )
+                    centerGradient.addColorStop(0, 'transparent')
+                    centerGradient.addColorStop(0.1, `rgba(255, 255, 255, ${dotProps.alpha * 0.1})`)
+                    centerGradient.addColorStop(0.5, `rgba(255, 255, 255, ${dotProps.alpha * 0.1})`)
+                    centerGradient.addColorStop(0.9, `rgba(255, 255, 255, ${dotProps.alpha * 0.1})`)
+                    centerGradient.addColorStop(1, 'transparent')
+                    
+                    this.ctx.fillStyle = centerGradient
+                    this.ctx.fillRect(
+                        centerX - 1, 
+                        dividerY, 
+                        2, 
+                        dividerHeight
                     )
                 },
                 onComplete: () => {
