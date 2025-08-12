@@ -336,8 +336,8 @@ const PhotographyPortfolio: React.FC = () => {
         />
       )}
       
-      {/* Animated border */}
-      <AnimatedBorder startSide={borderStartSide} isActive={showBorder} reverse={borderReverse} />
+      {/* Animated border - disabled on ViewSelection or when divider is moved to side */}
+      <AnimatedBorder startSide={borderStartSide} isActive={showBorder && currentView !== 'selection' && lastClickedSide === null} reverse={borderReverse} />
       
       {!isMounted ? (
         // Server-side rendering placeholder

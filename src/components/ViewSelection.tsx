@@ -1,7 +1,7 @@
 "use client";
 
 import React from 'react';
-import { Globe, Grid3X3, Home, Star, Layers } from 'lucide-react';
+import { Globe, Grid3X3, ChevronLeft, Star, Layers } from 'lucide-react';
 import { GlowingEffect } from "@/components/ui/glowing-effect";
 import { cn } from "@/lib/utils";
 
@@ -23,43 +23,47 @@ const ViewSelection: React.FC<ViewSelectionProps> = ({
   isTransitioning 
 }) => {
   return (
-    <div className={`h-full w-full flex flex-col transition-opacity duration-1000 ${isTransitioning ? 'opacity-0' : 'opacity-100'} relative`}>
-      {/* Teardrop Home Button - extends from left border */}
-      <button
-        onClick={onBackClick}
-        className="absolute left-0 top-1/2 transform -translate-y-1/2 z-50 group"
-        style={{
-          width: '50px',
-          height: '100px',
-          background: 'rgba(255, 255, 255, 0.1)',
-          backdropFilter: 'blur(10px)',
-          borderRadius: '0 50px 50px 0',
-          border: '1px solid rgba(255, 255, 255, 0.2)',
-          borderLeft: 'none',
-          transition: 'all 0.3s ease',
-          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.2)',
-        }}
-      >
-        <div className="flex items-center justify-center w-full h-full pl-2">
-          <Home size={20} className="text-white group-hover:scale-110 transition-transform duration-200" />
-        </div>
-        
-        {/* Hover effect overlay */}
-        <div 
-          className="absolute inset-0 bg-white/10 rounded-r-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-          style={{ borderRadius: '0 50px 50px 0' }}
+    <div className="relative h-full w-full">
+      {/* Frame border with glowing effect */}
+      <div className="absolute inset-4 rounded-[1.5rem] border-[0.75px] border-stone-300/30 p-1">
+        <GlowingEffect
+          spread={80}
+          glow={true}
+          disabled={false}
+          proximity={100}
+          inactiveZone={0.01}
+          borderWidth={4}
         />
-      </button>
-
-      {/* Header */}
-      <div className="py-6 px-10 flex items-center justify-between">
-        <div className="flex items-center space-x-6 ml-12">
-          <div>
-            <h1 className="text-5xl font-bold text-white tracking-wider">PHOTOGRAPHY</h1>
-            <p className="text-white/60 mt-2 tracking-wide">Select your preferred viewing experience</p>
-          </div>
-        </div>
-      </div>
+        <div className="relative h-full w-full rounded-[inherit] border-[0.75px] bg-stone-100/5 backdrop-blur-md overflow-hidden">
+          <div className={`h-full w-full flex flex-col transition-opacity duration-1000 ${isTransitioning ? 'opacity-0' : 'opacity-100'} relative`}>
+            
+            {/* Header */}
+            <div className="py-6 px-10 flex items-center justify-between">
+              <div className="flex items-center space-x-6">
+                {/* Back Arrow Button */}
+                <div className="relative">
+                  <button
+                    onClick={onBackClick}
+                    className="relative flex items-center justify-center w-10 h-10 rounded-lg bg-white/10 backdrop-blur-md border border-white/20 hover:bg-white/20 transition-all duration-200 group"
+                  >
+                    <GlowingEffect
+                      spread={40}
+                      glow={true}
+                      disabled={false}
+                      proximity={64}
+                      inactiveZone={0.01}
+                      borderWidth={4}
+                    />
+                    <ChevronLeft size={20} className="text-white group-hover:scale-110 transition-transform duration-200" />
+                  </button>
+                </div>
+                
+                <div>
+                  <h1 className="text-5xl font-bold text-white tracking-wider">PHOTOGRAPHY</h1>
+                  <p className="text-white/60 mt-2 tracking-wide">Select your preferred viewing experience</p>
+                </div>
+              </div>
+            </div>
       
       {/* View Selection with Glowing Effect Grid */}
       <div className="flex-1 flex items-center justify-center px-10">
@@ -96,6 +100,9 @@ const ViewSelection: React.FC<ViewSelectionProps> = ({
           </ul>
         </div>
       </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
@@ -113,12 +120,12 @@ const GridItem = ({ area, icon, title, description, onClick }: GridItemProps) =>
     <li className={cn("min-h-[16rem] list-none cursor-pointer", area)} onClick={onClick}>
       <div className="relative h-full rounded-[1.25rem] border-[0.75px] border-stone-300/30 p-2 md:rounded-[1.5rem] md:p-3">
         <GlowingEffect
-          spread={40}
+          spread={60}
           glow={true}
           disabled={false}
-          proximity={64}
+          proximity={80}
           inactiveZone={0.01}
-          borderWidth={3}
+          borderWidth={4}
         />
         <div className="relative flex h-full flex-col justify-between gap-6 overflow-hidden rounded-xl border-[0.75px] bg-stone-100/10 backdrop-blur-md p-6 shadow-sm hover:bg-stone-100/20 transition-all duration-300 group">
           <div className="relative flex flex-1 flex-col justify-between gap-3">
