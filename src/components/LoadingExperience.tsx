@@ -2,36 +2,30 @@
 
 import { SpiralAnimation } from "@/components/ui/spiral-animation"
 import { ThanosSnapEffect } from "@/components/ui/thanos-snap-effect"
+import { DynamicMagnetLines } from './DynamicMagnetLines'
 import CustomCursor from './CustomCursor'
 import { useState, useEffect, useCallback, useRef } from 'react'
 
 interface LoadingExperienceProps {
   onLoadingComplete: () => void
+  onLoadingExit: () => void
 }
 
 const LoadingExperience: React.FC<LoadingExperienceProps> = ({ 
-  onLoadingComplete
+  onLoadingComplete,
+  onLoadingExit
 }) => {
   const [enterVisible, setEnterVisible] = useState(false)
   const [isExiting, setIsExiting] = useState(false)
   const [triggerZoom, setTriggerZoom] = useState(false)
   const [enterButtonClicked, setEnterButtonClicked] = useState(false)
   const [textAnimationPhase, setTextAnimationPhase] = useState(0)
-  const [showTutorial, setShowTutorial] = useState(false)
-  const [tutorialFading, setTutorialFading] = useState(false)
   const [isInteractive, setIsInteractive] = useState(false)
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
-  const [windowWidth, setWindowWidth] = useState(0)
-  const tutorialTimeoutRef = useRef<NodeJS.Timeout | null>(null)
-  const lastMouseMoveRef = useRef<number>(Date.now())
-
-  // Track window width for tooltip positioning
-  useEffect(() => {
-    const updateWindowWidth = () => setWindowWidth(window.innerWidth)
-    updateWindowWidth()
-    window.addEventListener('resize', updateWindowWidth)
-    return () => window.removeEventListener('resize', updateWindowWidth)
-  }, [])
+  const [hasMovedMouse, setHasMovedMouse] = useState(false)
+  const [showFinalFrame, setShowFinalFrame] = useState(false)
+  const [showMagnetLines, setShowMagnetLines] = useState(false)
+  const [magnetLinesCenter, setMagnetLinesCenter] = useState({ x: 50, y: 50 })
+  const enterButtonRef = useRef<HTMLDivElement>(null)
   
   // Sequential text animation effect
   useEffect(() => {
@@ -48,55 +42,24 @@ const LoadingExperience: React.FC<LoadingExperienceProps> = ({
       timeouts.forEach(timeout => clearTimeout(timeout))
     }
   }, [])
-  
-  // Start tutorial timer
-  const startTutorialTimer = useCallback(() => {
-    if (tutorialTimeoutRef.current) {
-      clearTimeout(tutorialTimeoutRef.current)
-    }
-    
-    tutorialTimeoutRef.current = setTimeout(() => {
-      setShowTutorial(true)
-      setTutorialFading(false)
-    }, 2000) // Show tutorial after 2 seconds of no mouse movement
-  }, [])
-
-  // Hide tutorial with animation
-  const hideTutorial = useCallback(() => {
-    if (showTutorial && !tutorialFading) {
-      setTutorialFading(true)
-      setTimeout(() => {
-        setShowTutorial(false)
-        setTutorialFading(false)
-      }, 300) // Wait for fade-out animation
-    }
-  }, [showTutorial, tutorialFading])
 
   // Handle when animation becomes interactive (dots pause and become mouse-responsive)
   const handleInteractive = useCallback(() => {
     setIsInteractive(true)
-    // Start tutorial timer when interactivity begins
-    startTutorialTimer()
-    // Small delay before showing enter button for smoothness
-    setTimeout(() => {
-      setEnterVisible(true)
-    }, 300)
-  }, [startTutorialTimer])
+    // Don't show enter button immediately - wait for mouse movement
+  }, [])
 
-  // Handle mouse movement
+  // Track mouse movement to show enter button
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      setMousePosition({ x: e.clientX, y: e.clientY })
-      lastMouseMoveRef.current = Date.now()
-      
-      // If tutorial is showing and user moves mouse, hide it
-      if (showTutorial) {
-        hideTutorial()
-      }
-      
-      // If interactive mode is on and tutorial is not showing, restart tutorial timer
-      if (isInteractive && !showTutorial && !tutorialFading) {
-        startTutorialTimer()
+    if (!isInteractive) return
+
+    const handleMouseMove = () => {
+      if (!hasMovedMouse) {
+        setHasMovedMouse(true)
+        // Small delay before showing enter button for smoothness
+        setTimeout(() => {
+          setEnterVisible(true)
+        }, 500)
       }
     }
 
@@ -104,63 +67,51 @@ const LoadingExperience: React.FC<LoadingExperienceProps> = ({
     
     return () => {
       window.removeEventListener('mousemove', handleMouseMove)
-      if (tutorialTimeoutRef.current) {
-        clearTimeout(tutorialTimeoutRef.current)
-      }
     }
-  }, [isInteractive, showTutorial, tutorialFading, startTutorialTimer, hideTutorial])
+  }, [isInteractive, hasMovedMouse])
   
   // Handle loading completion
   const handleEnter = useCallback(() => {
     if (enterButtonClicked) return // Prevent multiple clicks
     
+    // Capture Enter button position for magnetic lines animation center
+    if (enterButtonRef.current) {
+      const rect = enterButtonRef.current.getBoundingClientRect()
+      const centerX = rect.left + rect.width / 2
+      const centerY = rect.top + rect.height / 2
+      const xPercent = (centerX / window.innerWidth) * 100
+      const yPercent = (centerY / window.innerHeight) * 100
+      setMagnetLinesCenter({ x: xPercent, y: yPercent })
+    }
+    
     setEnterButtonClicked(true)
     setTriggerZoom(true)
-    // Wait for zoom animation + dot-to-divider animation to complete
-    // Sped up zoom, slower dot-to-divider
+    
+    // Start magnetic lines animation during the divider shrinking phase
+    // 3s zoom + 1.5s expand = 4.5s, then start magnetic lines during shrink phase
     setTimeout(() => {
-      setIsExiting(true)
+      setShowMagnetLines(true)
+    }, 4500)
+    
+    // Wait for zoom animation + longer dot-to-divider animation to complete
+    // 3s zoom + 3s dot-to-divider animation (1.5s expand + 1.5s shrink)
+    setTimeout(() => {
+      // Call loading complete first to start LandingPage rendering
+      onLoadingComplete()
+      // Then start fading out after a brief delay to ensure overlap
       setTimeout(() => {
-        onLoadingComplete()
-      }, 500)
-    }, 5000) // 3s zoom + 2s dot-to-divider animation
-  }, [onLoadingComplete, enterButtonClicked])
-  
-  // No auto-proceed - wait for user click
+        setIsExiting(true)
+        onLoadingExit()
+      }, 50)
+    }, 6000) // 3s zoom + 3s dot-to-divider animation
+  }, [onLoadingComplete, onLoadingExit, enterButtonClicked])
   
   return (
-    <div className={`fixed inset-0 w-full h-full overflow-hidden bg-black z-[9999] transition-opacity duration-800 ${
+    <div className={`fixed inset-0 w-full h-full overflow-hidden bg-black z-[9999] transition-opacity duration-300 ${
       isExiting ? 'opacity-0' : 'opacity-100'
     }`}>
       {/* Custom Cursor for loading experience */}
       <CustomCursor />
-      
-      {/* Tutorial tooltip */}
-      {showTutorial && isInteractive && (
-        <div 
-          className="fixed z-[10000] pointer-events-none"
-          style={{
-            left: mousePosition.x + 20,
-            top: mousePosition.y - 50,
-            transform: mousePosition.x > windowWidth / 2 ? 'translateX(-100%) translateX(-40px)' : 'none'
-          }}
-        >
-          <div className={`bg-black/90 backdrop-blur-sm text-white px-4 py-2 rounded-lg shadow-lg max-w-xs border border-white/20 ${
-            tutorialFading ? 'animate-tutorial-fade-out' : 'animate-tutorial-slide-in'
-          }`}>
-            <div className="text-sm font-medium">Move around to interact with the dots</div>
-            <div className="text-xs text-white/70 mt-1">Watch them respond to your cursor</div>
-            {/* Arrow pointing to cursor */}
-            <div 
-              className="absolute w-0 h-0 border-l-[8px] border-r-[8px] border-t-[8px] border-l-transparent border-r-transparent border-t-black/90"
-              style={{
-                bottom: '-8px',
-                left: mousePosition.x > windowWidth / 2 ? 'calc(100% - 20px)' : '20px'
-              }}
-            />
-          </div>
-        </div>
-      )}
       
       {/* Spiral Animation Background */}
       <div className="absolute inset-0 pointer-events-none">
@@ -169,6 +120,39 @@ const LoadingExperience: React.FC<LoadingExperienceProps> = ({
           onInteractive={handleInteractive}
         />
       </div>
+
+      {/* Magnetic Lines Animation - appears during divider shrinking phase */}
+      {showMagnetLines && (
+        <div className="fixed inset-0 pointer-events-none z-0">
+          <svg className="absolute inset-0 w-full h-full">
+            <defs>
+              <mask id="ovalMaskLoading">
+                <rect width="100%" height="100%" fill="black" />
+                <ellipse 
+                  cx="50%" 
+                  cy="50%" 
+                  rx="35%" 
+                  ry="18%" 
+                  fill="white"
+                />
+              </mask>
+            </defs>
+          </svg>
+          <div style={{ mask: 'url(#ovalMaskLoading)', WebkitMask: 'url(#ovalMaskLoading)' }}>
+            <DynamicMagnetLines
+              rows={15}
+              columns={20}
+              lineColor="#efefef"
+              lineWidth="2px"
+              lineHeight="20px"
+              baseAngle={-15}
+              className="opacity-20"
+              animateIn={true}
+              animationCenter={magnetLinesCenter}
+            />
+          </div>
+        </div>
+      )}
       
       {/* Layout matching LandingPage exactly */}
       <div className="w-full flex relative h-full">
@@ -209,10 +193,13 @@ const LoadingExperience: React.FC<LoadingExperienceProps> = ({
         </div>
 
         {/* Enter button positioned below ANKUR PRASAD */}
-        <div className={`absolute left-1/2 top-1/2 -translate-x-1/2 text-center transition-all duration-1500 z-[100] ${
-          enterVisible && !enterButtonClicked ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
-        }`}
-        style={{ marginTop: '120px' }}>
+        <div 
+          ref={enterButtonRef}
+          className={`absolute left-1/2 top-1/2 -translate-x-1/2 text-center transition-all duration-1500 z-[100] ${
+            enterVisible && !enterButtonClicked ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
+          }`}
+          style={{ marginTop: '120px' }}
+        >
           <ThanosSnapEffect onClick={handleEnter}>
             <button 
               className="

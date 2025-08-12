@@ -1,4 +1,4 @@
-import { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useState } from "react";
 
 interface DynamicMagnetLinesProps {
   rows?: number;
@@ -10,20 +10,48 @@ interface DynamicMagnetLinesProps {
   baseAngle?: number;
   className?: string;
   style?: React.CSSProperties;
+  animateIn?: boolean;
+  animationCenter?: { x: number; y: number };
 }
 
 function DynamicMagnetLines({
-  rows = 9,
-  columns = 9,
+  rows = 15,
+  columns = 20,
   containerSize = "80vmin",
   lineColor = "#efefef",
-  lineWidth = "1vmin",
-  lineHeight = "6vmin",
+  lineWidth = "1px",
+  lineHeight = "20px",
   baseAngle = -10,
   className = "",
-  style = {}
+  style = {},
+  animateIn = false,
+  animationCenter = { x: 50, y: 50 } // Percentage values
 }: DynamicMagnetLinesProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [animationProgress, setAnimationProgress] = useState(animateIn ? 0 : 1);
+
+  // Animate in the magnetic lines with radial effect
+  useEffect(() => {
+    if (animateIn) {
+      const startTime = Date.now();
+      const duration = 1500; // 1.5 seconds
+      
+      const animate = () => {
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        // Eased progress for smooth animation
+        const easedProgress = 1 - Math.pow(1 - progress, 3); // Ease out cubic
+        setAnimationProgress(easedProgress);
+        
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        }
+      };
+      
+      requestAnimationFrame(animate);
+    }
+  }, [animateIn]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -65,20 +93,55 @@ function DynamicMagnetLines({
   }, []);
 
   const total = rows * columns;
-  const spans = Array.from({ length: total }, (_, i) => (
-    <span
-      key={i}
-      className="block origin-center"
-      style={{
-        backgroundColor: lineColor,
-        width: lineWidth,
-        height: lineHeight,
-        "--rotate": `${baseAngle}deg`,
-        transform: "rotate(var(--rotate))",
-        willChange: "transform"
-      } as React.CSSProperties}
-    />
-  ));
+  
+  const spans = Array.from({ length: total }, (_, i) => {
+    const row = Math.floor(i / columns);
+    const col = i % columns;
+    
+    // Calculate position as percentages
+    const x = (col / (columns - 1)) * 100;
+    const y = (row / (rows - 1)) * 100;
+    
+    // Calculate distance from animation center for sequential fade-in
+    const dx = x - animationCenter.x;
+    const dy = y - animationCenter.y;
+    const distanceFromCenter = Math.sqrt(dx * dx + dy * dy);
+    
+    // Calculate the maximum distance (diagonal)
+    const maxDistance = Math.sqrt(100 * 100 + 100 * 100);
+    
+    // Calculate animation radius
+    const animationRadius = animationProgress * maxDistance * 1.2;
+    
+    // Determine opacity based on animation progress
+    let opacity = 1;
+    if (animateIn) {
+      if (distanceFromCenter > animationRadius) {
+        opacity = 0;
+      } else {
+        // Fade in effect at the edge
+        const fadeZone = 20; // Percentage units
+        const fadeProgress = Math.max(0, Math.min(1, (animationRadius - distanceFromCenter) / fadeZone));
+        opacity = fadeProgress;
+      }
+    }
+
+    return (
+      <span
+        key={i}
+        className="block origin-center transition-opacity duration-200"
+        style={{
+          backgroundColor: lineColor,
+          width: lineWidth,
+          height: lineHeight,
+          "--rotate": `${baseAngle}deg`,
+          transform: "rotate(var(--rotate))",
+          willChange: "transform",
+          opacity: opacity
+        } as React.CSSProperties}
+      />
+    );
+  });
 
   return (
     <div

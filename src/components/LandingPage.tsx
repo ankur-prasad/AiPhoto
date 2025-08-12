@@ -27,6 +27,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
   const [isRightHovered, setIsRightHovered] = useState(false);
   const [isLeftHovered, setIsLeftHovered] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
   const dividerRef = useRef<HTMLDivElement>(null);
   
   // Add state to track if a side has been clicked
@@ -38,14 +39,20 @@ const LandingPage: React.FC<LandingPageProps> = ({
   const [tutorialFading, setTutorialFading] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [windowWidth, setWindowWidth] = useState(0);
+  const [animationCenter, setAnimationCenter] = useState({ x: 50, y: 50 });
   const tutorialTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastMouseMoveRef = useRef<number>(Date.now());
   
   // Handle client-side only state
   useEffect(() => {
     setIsMounted(true);
-    // Start tutorial timer when component mounts
-    startTutorialTimer();
+    // Fade in the landing page immediately
+    setIsVisible(true);
+    // Delay tutorial timer to start after dot-to-divider animation completes
+    // Wait 1 second after landing page loads to give user time to see the result
+    setTimeout(() => {
+      startTutorialTimer();
+    }, 1000);
   }, []);
 
   // Track window width for tooltip positioning
@@ -85,6 +92,13 @@ const LandingPage: React.FC<LandingPageProps> = ({
       setMousePosition({ x: e.clientX, y: e.clientY });
       lastMouseMoveRef.current = Date.now();
       
+      // Capture animation center on first mouse movement for magnetic lines radial animation
+      if (currentView === 'landing' && !rightClicked && !leftClicked) {
+        const xPercent = (e.clientX / window.innerWidth) * 100;
+        const yPercent = (e.clientY / window.innerHeight) * 100;
+        setAnimationCenter({ x: xPercent, y: yPercent });
+      }
+      
       // If tutorial is showing and user moves mouse, hide it
       if (showTutorial) {
         hideTutorial();
@@ -104,7 +118,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
         clearTimeout(tutorialTimeoutRef.current);
       }
     };
-  }, [rightClicked, leftClicked, showTutorial, tutorialFading, hideTutorial]);
+  }, [rightClicked, leftClicked, showTutorial, tutorialFading, hideTutorial, currentView]);
 
   // Reset click states when shouldReverseDivider is true (coming back to landing)
   useEffect(() => {
@@ -163,10 +177,40 @@ const LandingPage: React.FC<LandingPageProps> = ({
       opacity: 1
     });
     
-    // Animate the left side to move with divider
+    // Move light beam container with the divider
+    tl.to('.light-beam-container', {
+      left: '0',
+      transform: 'translateX(0)',
+      duration: 1,
+      ease: 'power2.inOut'
+    }, 0);
+    
+    // Move DISCOVER text with the divider
+    tl.to('.discover-text', {
+      left: '0',
+      transform: 'translateX(0) translateY(-50%)',
+      duration: 1,
+      ease: 'power2.inOut'
+    }, 0);
+    
+    // Hide right light beam and keep left light beam
+    tl.to('.right-light-beam', {
+      opacity: 0,
+      duration: 0.5,
+      ease: 'power2.inOut'
+    }, 0);
+    
+    // Animate the left side text to move with divider
     tl.to('.left-side', {
       x: '-100%',
       opacity: 0,
+      duration: 1,
+      ease: 'power2.inOut'
+    }, 0);
+    
+    // Move ANKUR text to follow the divider (divider goes to left edge, so ANKUR should too)
+    tl.to('.ankur-text', {
+      right: 'calc(100% - 0px)', // Move to align with left edge
       duration: 1,
       ease: 'power2.inOut'
     }, 0);
@@ -209,10 +253,40 @@ const LandingPage: React.FC<LandingPageProps> = ({
       opacity: 1
     });
     
-    // Animate the right side to move with divider
+    // Move light beam container with the divider
+    tl.to('.light-beam-container', {
+      left: '100%',
+      transform: 'translateX(-100%)',
+      duration: 1,
+      ease: 'power2.inOut'
+    }, 0);
+    
+    // Move DISCOVER text with the divider
+    tl.to('.discover-text', {
+      left: '100%',
+      transform: 'translateX(-100%) translateY(-50%)',
+      duration: 1,
+      ease: 'power2.inOut'
+    }, 0);
+    
+    // Hide left light beam and keep right light beam
+    tl.to('.left-light-beam', {
+      opacity: 0,
+      duration: 0.5,
+      ease: 'power2.inOut'
+    }, 0);
+    
+    // Animate the right side text to move with divider
     tl.to('.right-side', {
       x: '100%',
       opacity: 0,
+      duration: 1,
+      ease: 'power2.inOut'
+    }, 0);
+    
+    // Move PRASAD text to follow the divider (divider goes to right edge, so PRASAD should too)
+    tl.to('.prasad-text', {
+      left: 'calc(100% - 0px)', // Move to align with right edge
       duration: 1,
       ease: 'power2.inOut'
     }, 0);
@@ -237,6 +311,12 @@ const LandingPage: React.FC<LandingPageProps> = ({
     gsap.killTweensOf(divider);
     gsap.killTweensOf('.left-side');
     gsap.killTweensOf('.right-side');
+    gsap.killTweensOf('.light-beam-container');
+    gsap.killTweensOf('.left-light-beam');
+    gsap.killTweensOf('.right-light-beam');
+    gsap.killTweensOf('.discover-text');
+    gsap.killTweensOf('.ankur-text');
+    gsap.killTweensOf('.prasad-text');
     
     // Ensure divider is visible and has enhanced glow during reverse animation
     divider.style.animation = 'enhancedDividerGlow 1.5s infinite ease-in-out';
@@ -262,6 +342,18 @@ const LandingPage: React.FC<LandingPageProps> = ({
           });
         }
         
+        // Reset light beam container and beams
+        gsap.set('.light-beam-container', { left: '50%', transform: 'translateX(-50%)' });
+        gsap.set('.left-light-beam', { opacity: 1 });
+        gsap.set('.right-light-beam', { opacity: 1 });
+        
+        // Reset DISCOVER text position
+        gsap.set('.discover-text', { left: '50%', transform: 'translateX(-50%) translateY(-50%)' });
+        
+        // Reset side text positions
+        gsap.set('.ankur-text', { right: '0px' });
+        gsap.set('.prasad-text', { left: '0px' });
+        
         // Ensure both sides are properly reset
         gsap.set('.left-side', { x: '0%', opacity: 1, width: '50%', paddingRight: '' });
         gsap.set('.right-side', { x: '0%', opacity: 1, width: '50%', paddingLeft: '' });
@@ -277,6 +369,35 @@ const LandingPage: React.FC<LandingPageProps> = ({
       opacity: 1
     });
     
+    // Move light beam container back to center
+    tl.to('.light-beam-container', {
+      left: '50%',
+      transform: 'translateX(-50%)',
+      duration: 1,
+      ease: 'power2.inOut'
+    }, 0);
+    
+    // Move DISCOVER text back to center
+    tl.to('.discover-text', {
+      left: '50%',
+      transform: 'translateX(-50%) translateY(-50%)',
+      duration: 1,
+      ease: 'power2.inOut'
+    }, 0);
+    
+    // Restore both light beams
+    tl.to('.left-light-beam', {
+      opacity: 1,
+      duration: 0.5,
+      ease: 'power2.inOut'
+    }, 0.5);
+    
+    tl.to('.right-light-beam', {
+      opacity: 1,
+      duration: 0.5,
+      ease: 'power2.inOut'
+    }, 0.5);
+    
     if (side === 'right') {
       // Coming back from photography - left side slides in WITH the divider movement
       tl.to('.left-side', {
@@ -284,6 +405,13 @@ const LandingPage: React.FC<LandingPageProps> = ({
         opacity: 1,
         width: '50%',
         paddingRight: '',
+        duration: 1,
+        ease: 'power2.inOut'
+      }, 0);
+      
+      // ANKUR text slides back in with the divider (from left edge back to center)
+      tl.to('.ankur-text', {
+        right: '0px',
         duration: 1,
         ease: 'power2.inOut'
       }, 0);
@@ -303,6 +431,13 @@ const LandingPage: React.FC<LandingPageProps> = ({
         opacity: 1,
         width: '50%',
         paddingLeft: '',
+        duration: 1,
+        ease: 'power2.inOut'
+      }, 0);
+      
+      // PRASAD text slides back in with the divider (from right edge back to center)
+      tl.to('.prasad-text', {
+        left: '0px',
         duration: 1,
         ease: 'power2.inOut'
       }, 0);
@@ -389,7 +524,9 @@ const LandingPage: React.FC<LandingPageProps> = ({
   };
 
   return (
-    <div className={`relative h-full flex ${isTransitioning ? 'opacity-0' : 'opacity-100'} transition-opacity duration-1000`}>
+    <div className={`relative h-full flex transition-opacity duration-300 ${
+      isVisible ? 'opacity-100' : 'opacity-0'
+    } ${isTransitioning ? 'opacity-0' : ''}`}>
       {/* DynamicMagnetLines background - only show when on landing page and not during animations */}
       {currentView === 'landing' && !rightClicked && !leftClicked && !hideLandingText && (
         <div className="fixed inset-0 pointer-events-none z-0">
@@ -416,6 +553,8 @@ const LandingPage: React.FC<LandingPageProps> = ({
               lineHeight="20px"
               baseAngle={-15}
               className="opacity-20"
+              animateIn={false}
+              animationCenter={{ x: 50, y: 50 }}
             />
           </div>
         </div>
@@ -490,7 +629,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                 >
                   <div className="relative w-[8rem] h-[1.1em]">
                     <h1 
-                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 right-0 transition-all duration-300 ${
+                      className={`ankur-text text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 right-0 transition-all duration-300 ${
                         hideLandingText ? 'opacity-0' : 
                         isRightHovered ? 'opacity-0' :
                         isLeftHovered ? 'opacity-0 transform -translate-y-4' : 'opacity-100 transform translate-y-0'
@@ -534,7 +673,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
             <div className="absolute inset-0 bg-white/20 backdrop-blur-sm"></div>
             
             {/* DISCOVER text centered on divider */}
-            <div className={`absolute left-1/2 top-1/2 -translate-x-1/2 text-center transition-all duration-500 ${
+            <div className={`discover-text absolute left-1/2 top-1/2 -translate-x-1/2 text-center transition-all duration-500 ${
               hideLandingText ? 'opacity-0' : 
               (isLeftHovered || isRightHovered) ? 'opacity-0' : 'opacity-100'
             } z-15`}
@@ -545,36 +684,42 @@ const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           {/* Light beam glow that follows the divider dimensions */}
-          <div className={`absolute left-1/2 -translate-x-1/2 transition-all duration-500 ease-in-out z-10 pointer-events-none ${
+          <div className={`light-beam-container absolute left-1/2 -translate-x-1/2 transition-all duration-500 ease-in-out z-10 pointer-events-none ${
             isLeftHovered || isRightHovered ? 'top-0 bottom-0' : 'top-[15%] bottom-[15%]'
           }`}>
             {/* Left side glow emanating from divider */}
-            <div className="absolute top-0 bottom-0 right-0 w-64 h-full pointer-events-none">
+            <div className="left-light-beam absolute top-0 bottom-0 right-0 w-64 h-full pointer-events-none">
                <motion.div
-                  initial={{ opacity: 0.3 }}
-                  animate={{ opacity: 0.6 }}
-                  transition={{
-                     duration: 3,
-                     ease: "easeInOut",
-                     repeat: Infinity,
-                     repeatType: "reverse",
+                  initial={{ opacity: 0.3, width: '128px' }}
+                  animate={{ 
+                    opacity: isRightHovered ? 0 : (isLeftHovered ? 0.6 : [0.3, 0.5]),
+                    width: isRightHovered ? '128px' : (isLeftHovered ? '384px' : '256px')
                   }}
-                  className="absolute top-0 bottom-0 right-0 w-full h-full bg-gradient-to-l from-blue-400/40 via-blue-500/20 via-blue-600/10 to-transparent pointer-events-none"
+                  transition={{
+                     duration: (isLeftHovered || isRightHovered) ? 0.3 : 4,
+                     ease: "easeInOut",
+                     repeat: (isLeftHovered || isRightHovered) ? 0 : Infinity,
+                     repeatType: "reverse"
+                  }}
+                  className="absolute top-0 bottom-0 right-0 h-full bg-gradient-to-l from-blue-400/40 via-blue-500/20 via-blue-600/10 to-transparent pointer-events-none"
                   style={{
                     maskImage: 'linear-gradient(to bottom, transparent 0%, white 15%, white 85%, transparent 100%)',
                     WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, white 15%, white 85%, transparent 100%)'
                   }}
                />
                <motion.div
-                  initial={{ opacity: 0.2 }}
-                  animate={{ opacity: 0.4 }}
-                  transition={{
-                     duration: 3,
-                     ease: "easeInOut",
-                     repeat: Infinity,
-                     repeatType: "reverse",
+                  initial={{ opacity: 0.2, width: '96px' }}
+                  animate={{ 
+                    opacity: isRightHovered ? 0 : (isLeftHovered ? 0.4 : [0.2, 0.35]),
+                    width: isRightHovered ? '96px' : (isLeftHovered ? '288px' : '192px')
                   }}
-                  className="absolute top-0 bottom-0 right-0 w-3/4 h-full bg-gradient-to-l from-blue-300/30 via-blue-400/15 to-transparent blur-sm pointer-events-none"
+                  transition={{
+                     duration: (isLeftHovered || isRightHovered) ? 0.3 : 5,
+                     ease: "easeInOut",
+                     repeat: (isLeftHovered || isRightHovered) ? 0 : Infinity,
+                     repeatType: "reverse"
+                  }}
+                  className="absolute top-0 bottom-0 right-0 h-full bg-gradient-to-l from-blue-300/30 via-blue-400/15 to-transparent blur-sm pointer-events-none"
                   style={{
                     maskImage: 'linear-gradient(to bottom, transparent 0%, white 20%, white 80%, transparent 100%)',
                     WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, white 20%, white 80%, transparent 100%)'
@@ -583,32 +728,38 @@ const LandingPage: React.FC<LandingPageProps> = ({
             </div>
             
             {/* Right side glow emanating from divider */}
-            <div className="absolute top-0 bottom-0 left-0 w-64 h-full pointer-events-none">
+            <div className="right-light-beam absolute top-0 bottom-0 left-0 w-64 h-full pointer-events-none">
                <motion.div
-                  initial={{ opacity: 0.3 }}
-                  animate={{ opacity: 0.6 }}
-                  transition={{
-                     duration: 3,
-                     ease: "easeInOut",
-                     repeat: Infinity,
-                     repeatType: "reverse",
+                  initial={{ opacity: 0.3, width: '128px' }}
+                  animate={{ 
+                    opacity: isLeftHovered ? 0 : (isRightHovered ? 0.6 : [0.3, 0.5]),
+                    width: isLeftHovered ? '128px' : (isRightHovered ? '384px' : '256px')
                   }}
-                  className="absolute top-0 bottom-0 left-0 w-full h-full bg-gradient-to-r from-orange-400/40 via-orange-500/20 via-orange-600/10 to-transparent pointer-events-none"
+                  transition={{
+                     duration: (isLeftHovered || isRightHovered) ? 0.3 : 4,
+                     ease: "easeInOut",
+                     repeat: (isLeftHovered || isRightHovered) ? 0 : Infinity,
+                     repeatType: "reverse"
+                  }}
+                  className="absolute top-0 bottom-0 left-0 h-full bg-gradient-to-r from-orange-400/40 via-orange-500/20 via-orange-600/10 to-transparent pointer-events-none"
                   style={{
                     maskImage: 'linear-gradient(to bottom, transparent 0%, white 15%, white 85%, transparent 100%)',
                     WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, white 15%, white 85%, transparent 100%)'
                   }}
                />
                <motion.div
-                  initial={{ opacity: 0.2 }}
-                  animate={{ opacity: 0.4 }}
-                  transition={{
-                     duration: 4,
-                     ease: "easeInOut",
-                     repeat: Infinity,
-                     repeatType: "reverse",
+                  initial={{ opacity: 0.2, width: '96px' }}
+                  animate={{ 
+                    opacity: isLeftHovered ? 0 : (isRightHovered ? 0.4 : [0.2, 0.35]),
+                    width: isLeftHovered ? '96px' : (isRightHovered ? '288px' : '192px')
                   }}
-                  className="absolute top-0 bottom-0 left-0 w-3/4 h-full bg-gradient-to-r from-orange-300/30 via-orange-400/15 to-transparent blur-sm pointer-events-none"
+                  transition={{
+                     duration: (isLeftHovered || isRightHovered) ? 0.3 : 5,
+                     ease: "easeInOut",
+                     repeat: (isLeftHovered || isRightHovered) ? 0 : Infinity,
+                     repeatType: "reverse"
+                  }}
+                  className="absolute top-0 bottom-0 left-0 h-full bg-gradient-to-r from-orange-300/30 via-orange-400/15 to-transparent blur-sm pointer-events-none"
                   style={{
                     maskImage: 'linear-gradient(to bottom, transparent 0%, white 20%, white 80%, transparent 100%)',
                     WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, white 20%, white 80%, transparent 100%)'
@@ -680,7 +831,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                 >
                   <div className="relative w-[20rem] h-[1.1em]">
                     <h1 
-                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 left-0 transition-all duration-300 ${
+                      className={`prasad-text text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider font-sans absolute top-0 left-0 transition-all duration-300 ${
                         hideLandingText ? 'opacity-0' :
                         isLeftHovered ? 'opacity-0' :
                         isRightHovered ? 'opacity-0 transform -translate-y-4' : 'opacity-100 transform translate-y-0'

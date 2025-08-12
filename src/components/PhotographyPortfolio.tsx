@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import LandingPage from './LandingPage';
 import ViewSelection from './ViewSelection';
 import GalleryView from './GalleryView';
@@ -25,6 +25,8 @@ const GlobeView = dynamic(() => import('./GlobeView'), {
 
 const PhotographyPortfolio: React.FC = () => {
   const [showLoading, setShowLoading] = useState(true);
+  const [loadingComplete, setLoadingComplete] = useState(false);
+  const [loadingExiting, setLoadingExiting] = useState(false);
   const [currentView, setCurrentView] = useState<'landing' | 'selection' | 'gallery' | 'globe' | 'favorites' | 'category' | 'ai' | 'ai-selection' | 'interactive-map'>('landing');
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
@@ -300,7 +302,9 @@ const PhotographyPortfolio: React.FC = () => {
 
   // Handle loading completion
   const handleLoadingComplete = () => {
-    setShowLoading(false);
+    // Immediately start showing LandingPage
+    setLoadingComplete(true);
+    
     // Remove loading class and add loaded class to body
     if (typeof document !== 'undefined') {
       document.body.classList.remove('loading');
@@ -308,25 +312,32 @@ const PhotographyPortfolio: React.FC = () => {
     }
   };
 
+  // Handle when loading starts exiting
+  const handleLoadingExit = useCallback(() => {
+    setLoadingExiting(true);
+    // Remove LoadingExperience from DOM after fade completes
+    setTimeout(() => {
+      setShowLoading(false);
+    }, 300); // Match the fade duration
+  }, []);
+
   return (
     <div className="h-screen w-full overflow-hidden bg-slate-900 relative">
+      {/* Animated Gradient Background - always present */}
+      <AnimatedGradientBackground
+        containerClassName="z-0"
+      />
+      
       {/* Loading Experience */}
       {showLoading && (
         <LoadingExperience 
           onLoadingComplete={handleLoadingComplete}
+          onLoadingExit={handleLoadingExit}
         />
       )}
       
-      {/* Custom cursor is now in the layout */}
-      
       {/* Animated border */}
-      {/* Animated border that appears after the divider animation */}
       <AnimatedBorder startSide={borderStartSide} isActive={showBorder} reverse={borderReverse} />
-      
-      {/* Animated Gradient Background */}
-      <AnimatedGradientBackground
-        containerClassName="z-0"
-      />
       
       {!isMounted ? (
         // Server-side rendering placeholder
@@ -335,9 +346,10 @@ const PhotographyPortfolio: React.FC = () => {
         </div>
       ) : (
         <>
-          {/* Always render LandingPage as base layer */}
-          <LandingPage 
-            onEnterGlobe={handleEnterPhotography} 
+          {/* Render LandingPage when loading is complete (allows overlap) */}
+          {loadingComplete && (
+            <LandingPage 
+              onEnterGlobe={handleEnterPhotography} 
             onAIClick={handleEnterAI}
             currentView={currentView}
             isTransitioning={isTransitioning && currentView !== 'landing'}
@@ -345,6 +357,7 @@ const PhotographyPortfolio: React.FC = () => {
             lastClickedSide={lastClickedSide}
             hideLandingText={hideLandingText}
           />
+          )}
           
           {/* Overlay other views on top of landing page */}
           {currentView === 'selection' && (
