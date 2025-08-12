@@ -376,8 +376,6 @@ const PhotographyPortfolio: React.FC = () => {
           {currentView === 'gallery' && (
             <div className="absolute inset-0 z-10">
               <GalleryView
-                locations={locations}
-                onLocationClick={handleLocationClick}
                 onBackClick={handleBackClick}
                 onSwitchToGlobe={handleSwitchView}
                 isTransitioning={isTransitioning}
