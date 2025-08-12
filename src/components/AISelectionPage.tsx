@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Home, Brain, Map, ArrowRight } from 'lucide-react';
 import { InteractiveRobotSpline } from '@/components/blocks/interactive-3d-robot';
 
@@ -65,30 +65,28 @@ const AISelectionPage: React.FC<AISelectionPageProps> = ({
             >
               <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-orange-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               
-              <CardHeader className="relative z-10">
+              <div className="relative z-10 p-6">
                 <div className="flex items-center space-x-3 mb-4">
                   <div className="p-3 rounded-lg bg-blue-500/20 text-blue-400">
                     <Map size={24} />
                   </div>
-                  <CardTitle className="text-white text-xl">Interactive Knowledge Map</CardTitle>
+                  <h3 className="text-white text-xl font-semibold">Interactive Knowledge Map</h3>
                 </div>
-                <CardDescription className="text-white/80 text-sm leading-relaxed">
+                <p className="text-white/80 text-sm leading-relaxed mb-4">
                   Explore my knowledge and thoughts through an interactive, multi-scale visualization that reveals connections between concepts across different domains.
-                </CardDescription>
-              </CardHeader>
-              
-              <CardContent className="relative z-10">
-                <div className="flex items-center text-blue-400 group-hover:text-blue-300 transition-colors duration-300">
+                </p>
+                
+                <div className="flex items-center text-blue-400 group-hover:text-blue-300 transition-colors duration-300 mb-4">
                   <span className="text-sm font-medium">Explore Knowledge Map</span>
                   <ArrowRight size={16} className="ml-2 group-hover:translate-x-1 transition-transform duration-300" />
                 </div>
                 
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2">
                   <span className="px-3 py-1 text-xs bg-blue-500/20 text-blue-300 rounded-full">Interactive</span>
                   <span className="px-3 py-1 text-xs bg-orange-500/20 text-orange-300 rounded-full">D3.js</span>
                   <span className="px-3 py-1 text-xs bg-green-500/20 text-green-300 rounded-full">Knowledge Graphs</span>
                 </div>
-              </CardContent>
+              </div>
             </Card>
           </div>
 
@@ -104,30 +102,28 @@ const AISelectionPage: React.FC<AISelectionPageProps> = ({
             >
               <div className="absolute inset-0 bg-gradient-to-br from-orange-500/20 to-red-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               
-              <CardHeader className="relative z-10">
+              <div className="relative z-10 p-6">
                 <div className="flex items-center space-x-3 mb-4">
                   <div className="p-3 rounded-lg bg-orange-500/20 text-orange-400">
                     <Brain size={24} />
                   </div>
-                  <CardTitle className="text-white text-xl">Theory of Everything</CardTitle>
+                  <h3 className="text-white text-xl font-semibold">Theory of Everything</h3>
                 </div>
-                <CardDescription className="text-white/80 text-sm leading-relaxed">
+                <p className="text-white/80 text-sm leading-relaxed mb-4">
                   My comprehensive framework that unifies physics, consciousness, and information theory into a single coherent theory of reality.
-                </CardDescription>
-              </CardHeader>
-              
-              <CardContent className="relative z-10">
-                <div className="flex items-center text-orange-400 group-hover:text-orange-300 transition-colors duration-300">
+                </p>
+                
+                <div className="flex items-center text-orange-400 group-hover:text-orange-300 transition-colors duration-300 mb-4">
                   <span className="text-sm font-medium">Explore Theory</span>
                   <ArrowRight size={16} className="ml-2 group-hover:translate-x-1 transition-transform duration-300" />
                 </div>
                 
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2">
                   <span className="px-3 py-1 text-xs bg-orange-500/20 text-orange-300 rounded-full">Physics</span>
                   <span className="px-3 py-1 text-xs bg-red-500/20 text-red-300 rounded-full">Consciousness</span>
                   <span className="px-3 py-1 text-xs bg-yellow-500/20 text-yellow-300 rounded-full">Information Theory</span>
                 </div>
-              </CardContent>
+              </div>
             </Card>
           </div>
           

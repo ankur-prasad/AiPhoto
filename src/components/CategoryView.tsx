@@ -1,115 +1,89 @@
-"use client";
+"use client"
 
-import React from 'react';
-import { Layers, Home } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react'
+import { HoverSlider,
+  HoverSliderImage,
+  HoverSliderImageWrap,
+  TextStaggerHover } from "@/components/blocks/animated-slideshow"
 
 interface CategoryViewProps {
-  onBackClick: () => void;
-  isTransitioning: boolean;
+  onBackClick?: () => void;
 }
 
-const CategoryView: React.FC<CategoryViewProps> = ({ 
-  onBackClick,
-  isTransitioning 
-}) => {
-  return (
-    <div className={`h-full w-full flex flex-col transition-opacity duration-1000 ${isTransitioning ? 'opacity-0' : 'opacity-100'} relative`}>
-      {/* Teardrop Home Button - extends from left border */}
-      <button
-        onClick={onBackClick}
-        className="absolute left-0 top-1/2 transform -translate-y-1/2 z-50 group"
-        style={{
-          width: '50px',
-          height: '100px',
-          background: 'rgba(255, 255, 255, 0.1)',
-          backdropFilter: 'blur(10px)',
-          borderRadius: '0 50px 50px 0',
-          border: '1px solid rgba(255, 255, 255, 0.2)',
-          borderLeft: 'none',
-          transition: 'all 0.3s ease',
-          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.2)',
-        }}
-      >
-        <div className="flex items-center justify-center w-full h-full pl-2">
-          <Home size={20} className="text-white group-hover:scale-110 transition-transform duration-200" />
-        </div>
-        
-        {/* Hover effect overlay */}
-        <div 
-          className="absolute inset-0 bg-white/10 rounded-r-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-          style={{ borderRadius: '0 50px 50px 0' }}
-        />
-      </button>
+const SLIDES = [
+  {
+    id: "slide-1",
+    title: "nature/landscape",
+    imageUrl:
+      "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=2487&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "slide-2",
+    title: "astro",
+    imageUrl:
+      "https://images.unsplash.com/photo-1446776877081-d282a0f896e2?q=80&w=2487&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "slide-3",
+    title: "architecture/city",
+    imageUrl:
+      "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?q=80&w=2487&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "slide-4",
+    title: "street/people",
+    imageUrl:
+      "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=2487&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+]
 
-      {/* Header */}
-      <div className="py-6 px-10 flex items-center justify-between">
-        <div className="flex items-center space-x-6 ml-12">
-          <div>
-            <h1 className="text-5xl font-bold text-white tracking-wider">BY CATEGORY</h1>
-            <p className="text-white/60 mt-2 tracking-wide">Explore photographs organized by themes and subjects</p>
+export function CategoryView({ onBackClick }: CategoryViewProps) {
+    return (
+        <div className="relative min-h-screen bg-black text-white">
+          {/* Back Button */}
+          <div className="absolute top-6 left-6 z-50">
+            <button
+              onClick={onBackClick}
+              className="p-3 rounded-full bg-white/10 backdrop-blur-sm hover:bg-white/20 transition-all duration-300 text-white cursor-pointer border border-white/20"
+            >
+              <ArrowLeft size={20} />
+            </button>
           </div>
-        </div>
-      </div>
-      
-      {/* Coming Soon Content */}
-      <div className="flex-1 flex items-center justify-center">
-        <div className="text-center max-w-2xl px-8">
-          <div className="w-32 h-32 mx-auto mb-8 bg-gradient-to-br from-teal-400/30 to-emerald-600/30 rounded-full flex items-center justify-center">
-            <Layers size={60} className="text-teal-300" />
-          </div>
-          
-          <h2 className="text-4xl font-bold text-white mb-6 tracking-wide">Coming Soon</h2>
-          
-          <p className="text-xl text-white/70 mb-8 leading-relaxed">
-            An organized collection where you can explore my photography through 
-            different themes, subjects, and artistic approaches.
-          </p>
-          
-          <div className="bg-stone-100/10 backdrop-blur-md rounded-xl border border-stone-300/20 p-8">
-            <h3 className="text-2xl font-semibold text-white mb-4">Planned Categories</h3>
-            <div className="grid grid-cols-2 gap-4 text-white/60 text-left max-w-lg mx-auto">
-              <div className="space-y-3">
-                <div className="flex items-start">
-                  <span className="text-teal-300 mr-3">▶</span>
-                  Landscapes
-                </div>
-                <div className="flex items-start">
-                  <span className="text-teal-300 mr-3">▶</span>
-                  Portraits
-                </div>
-                <div className="flex items-start">
-                  <span className="text-teal-300 mr-3">▶</span>
-                  Street Photography
-                </div>
-                <div className="flex items-start">
-                  <span className="text-teal-300 mr-3">▶</span>
-                  Architecture
-                </div>
+
+          <HoverSlider className="min-h-svh place-content-center p-6 md:px-12 bg-black text-white">
+            <h3 className="mb-6 text-gray-400 text-xs font-medium uppercase tracking-wider">
+              / photography categories
+            </h3>
+            <div className="flex flex-wrap items-center justify-evenly gap-6 md:gap-12">
+              <div className="flex flex-col space-y-2 md:space-y-4">
+                {SLIDES.map((slide, index) => (
+                  <TextStaggerHover
+                    key={slide.title}
+                    index={index}
+                    className="cursor-pointer text-4xl md:text-6xl font-light uppercase tracking-wider text-white hover:text-gray-300 transition-colors"
+                    text={slide.title}
+                  />
+                ))}
               </div>
-              <div className="space-y-3">
-                <div className="flex items-start">
-                  <span className="text-teal-300 mr-3">▶</span>
-                  Nature & Wildlife
-                </div>
-                <div className="flex items-start">
-                  <span className="text-teal-300 mr-3">▶</span>
-                  Travel
-                </div>
-                <div className="flex items-start">
-                  <span className="text-teal-300 mr-3">▶</span>
-                  Abstract
-                </div>
-                <div className="flex items-start">
-                  <span className="text-teal-300 mr-3">▶</span>
-                  Black & White
-                </div>
-              </div>
+              <HoverSliderImageWrap>
+                {SLIDES.map((slide, index) => (
+                  <div key={slide.id} className="">
+                    <HoverSliderImage
+                      index={index}
+                      imageUrl={slide.imageUrl}
+                      src={slide.imageUrl}
+                      alt={slide.title}
+                      className="size-full max-h-96 object-cover rounded-lg"
+                      loading="eager"
+                      decoding="async"
+                    />
+                  </div>
+                ))}
+              </HoverSliderImageWrap>
             </div>
-          </div>
+          </HoverSlider>
         </div>
-      </div>
-    </div>
-  );
-};
+    )
+}
 
 export default CategoryView;
