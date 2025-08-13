@@ -9,11 +9,13 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@cesium/widgets": "^13.0.0",
     "@react-three/drei": "^9.92.7",
     "@react-three/fiber": "^8.15.12",
     "@splinetool/react-spline": "^4.1.0",
     "@splinetool/runtime": "^1.10.42",
     "@types/d3": "^7.4.3",
+    "cesium": "^1.132.0",
     "class-variance-authority": "^0.7.1",
     "cobe": "^0.6.4",
     "d3": "^7.9.0",
@@ -27,11 +29,13 @@
     "zustand": "^5.0.7"
   },
   "devDependencies": {
+    "@types/cesium": "^1.67.14",
     "@types/node": "^20.8.7",
     "@types/react": "^18.2.31",
     "@types/react-dom": "^18.2.14",
     "@types/three": "^0.160.0",
     "autoprefixer": "^10.4.16",
+    "copy-webpack-plugin": "^13.0.1",
     "eslint": "^8.52.0",
     "eslint-config-next": "14.0.0",
     "postcss": "^8.4.31",

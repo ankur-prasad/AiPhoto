@@ -8,6 +8,7 @@ import { HoverSlider,
 
 interface CategoryViewProps {
   onBackClick?: () => void;
+  isTransitioning?: boolean;
 }
 
 const SLIDES = [
@@ -37,7 +38,7 @@ const SLIDES = [
   },
 ]
 
-export function CategoryView({ onBackClick }: CategoryViewProps) {
+export function CategoryView({ onBackClick, isTransitioning }: CategoryViewProps) {
     return (
         <div className="relative min-h-screen bg-black text-white">
           {/* Back Button */}

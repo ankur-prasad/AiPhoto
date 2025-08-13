@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import LocationList from './LocationList';
 import { Location } from '@/data/types';
 import { Grid3X3 } from 'lucide-react';
-import { CobeGlobe } from './CobeGlobe';
+import { CesiumGlobe } from './CesiumGlobe';
 
 interface GlobeViewProps {
   locations: Location[];
@@ -39,22 +39,18 @@ const GlobeView: React.FC<GlobeViewProps> = ({
 
       {/* Right Side - Globe Container */}
       <div className="flex-1 relative bg-gradient-to-br from-slate-900 to-blue-900 flex items-center justify-center">
-        {/* COBE Globe */}
-        <CobeGlobe 
+        {/* Cesium Globe */}
+        <CesiumGlobe 
           className="w-full h-full"
+          locations={locations}
           autoRotate={false}
           showMarkers={true}
-          onMarkerClick={(locationIndex) => {
+          onLocationClick={(locationIndex: number) => {
             if (locations[locationIndex]) {
               handleLocationSelect(locations[locationIndex]);
             }
           }}
         />
-        
-        {/* Globe instructions */}
-        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 text-white/60 text-sm">
-          Click and drag to rotate • Click dots to view photos
-        </div>
 
         {/* Header with back button and view switch */}
         <div className="absolute top-8 left-8 right-8 flex justify-between items-center">
