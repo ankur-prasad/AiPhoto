@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, forwardRef, useImperativeHandle } from 'react';
 import { cn } from "@/lib/utils";
 import { Location } from '@/data/types';
 
@@ -45,36 +45,29 @@ interface CesiumGlobeProps {
   showMarkers?: boolean;
 }
 
-export function CesiumGlobe({
+interface CesiumGlobeRef {
+  viewer: any;
+}
+
+export const CesiumGlobe = forwardRef<CesiumGlobeRef, CesiumGlobeProps>(({
   className,
   locations = [],
   onLocationClick,
   autoRotate = true,
   showMarkers = true,
-}: CesiumGlobeProps) {
+}, ref) => {
   const cesiumContainerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<any>(null);
   const [isLoaded, setIsLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string>('Initializing...');
 
-  // Reset camera to default Earth view
-  const resetView = () => {
-    if (!viewerRef.current) return;
-    
-    const Cesium = (window as any).Cesium;
-    if (!Cesium) return;
+  // Expose the viewer to parent component
+  useImperativeHandle(ref, () => ({
+    viewer: viewerRef.current
+  }), [isLoaded]);
 
-    viewerRef.current.camera.flyTo({
-      destination: Cesium.Cartesian3.fromDegrees(0, 0, 15000000),
-      orientation: {
-        heading: 0,
-        pitch: -Cesium.Math.PI_OVER_TWO,
-        roll: 0
-      },
-      duration: 2.0
-    });
-  };
+  
 
   useEffect(() => {
     let mounted = true;
@@ -121,11 +114,104 @@ export function CesiumGlobe({
           }
         });
 
-        // Enable camera controls
+        // Enhanced camera controls
         viewer.scene.screenSpaceCameraController.enableRotate = true;
         viewer.scene.screenSpaceCameraController.enableTranslate = true;
         viewer.scene.screenSpaceCameraController.enableZoom = true;
         viewer.scene.screenSpaceCameraController.enableTilt = true;
+        viewer.scene.screenSpaceCameraController.enableLook = true;
+        
+        // Fix mouse stickiness by disabling collision detection
+        viewer.scene.screenSpaceCameraController.enableCollisionDetection = false;
+        
+        // Improve rotation sensitivity
+        viewer.scene.screenSpaceCameraController.rotateEventTypes = [
+          Cesium.CameraEventType.LEFT_DRAG,
+          Cesium.CameraEventType.PINCH,
+          {
+            eventType: Cesium.CameraEventType.LEFT_DRAG,
+            modifier: Cesium.KeyboardEventModifier.SHIFT
+          }
+        ];
+
+        // Configure initial lighting (starts in day mode - no shadows)
+        viewer.scene.globe.enableLighting = false; // Start with static lighting
+        viewer.scene.globe.dynamicAtmosphereLighting = false;
+        viewer.scene.globe.dynamicAtmosphereLightingFromSun = false;
+        viewer.scene.skyAtmosphere.show = true;
+        viewer.scene.sun.show = false; // Hidden in default day mode
+        viewer.scene.moon.show = false; // Hidden in default day mode
+        
+        // Set clock to current time but don't animate initially
+        viewer.clock.currentTime = Cesium.JulianDate.now();
+        viewer.clock.shouldAnimate = false;
+        viewer.clock.multiplier = 1.0; // Real-time when enabled
+
+        // Add WASD keyboard controls for camera tilt
+        const canvas = viewer.canvas;
+        const scene = viewer.scene;
+        const camera = viewer.camera;
+        
+        // Set up keyboard input handler
+        const handler = new Cesium.ScreenSpaceEventHandler(canvas);
+        let keyStates = {
+          w: false,
+          a: false,
+          s: false,
+          d: false
+        };
+
+        // Keyboard event listeners
+        const onKeyDown = (event: KeyboardEvent) => {
+          const key = event.key.toLowerCase();
+          if (key in keyStates) {
+            keyStates[key as keyof typeof keyStates] = true;
+            event.preventDefault();
+          }
+        };
+
+        const onKeyUp = (event: KeyboardEvent) => {
+          const key = event.key.toLowerCase();
+          if (key in keyStates) {
+            keyStates[key as keyof typeof keyStates] = false;
+            event.preventDefault();
+          }
+        };
+
+        document.addEventListener('keydown', onKeyDown);
+        document.addEventListener('keyup', onKeyUp);
+
+        // Animation loop for smooth WASD movement
+        const moveSpeed = 0.02; // Adjust for sensitivity
+        const animationLoop = () => {
+          if (!viewer.isDestroyed()) {
+            const cameraHeight = scene.globe.ellipsoid.cartesianToCartographic(camera.position).height;
+            const moveRate = cameraHeight / 100.0;
+
+            if (keyStates.w) { // Tilt up
+              camera.lookUp(moveSpeed);
+            }
+            if (keyStates.s) { // Tilt down
+              camera.lookDown(moveSpeed);
+            }
+            if (keyStates.a) { // Pan left
+              camera.lookLeft(moveSpeed);
+            }
+            if (keyStates.d) { // Pan right
+              camera.lookRight(moveSpeed);
+            }
+            
+            requestAnimationFrame(animationLoop);
+          }
+        };
+        
+        animationLoop();
+
+        // Store cleanup functions
+        (viewer as any)._keyboardCleanup = () => {
+          document.removeEventListener('keydown', onKeyDown);
+          document.removeEventListener('keyup', onKeyUp);
+        };
 
         // Try to upgrade to satellite imagery
         setTimeout(() => {
@@ -209,6 +295,15 @@ export function CesiumGlobe({
         }
 
         viewerRef.current = viewer;
+        
+        // Store viewer globally as fallback for button access
+        if (!(window as any).cesiumViewers) {
+          (window as any).cesiumViewers = [];
+        }
+        (window as any).cesiumViewers.push(viewer);
+        
+        console.log('✅ Cesium viewer created and ref set:', viewer);
+        console.log('Global cesiumViewers:', (window as any).cesiumViewers);
         setIsLoaded(true);
 
       } catch (err) {
@@ -223,6 +318,19 @@ export function CesiumGlobe({
     return () => {
       mounted = false;
       if (viewerRef.current) {
+        // Remove from global viewer list
+        if ((window as any).cesiumViewers) {
+          const index = (window as any).cesiumViewers.indexOf(viewerRef.current);
+          if (index > -1) {
+            (window as any).cesiumViewers.splice(index, 1);
+          }
+        }
+        
+        // Clean up keyboard listeners
+        if ((viewerRef.current as any)._keyboardCleanup) {
+          (viewerRef.current as any)._keyboardCleanup();
+        }
+        
         viewerRef.current.destroy();
         viewerRef.current = null;
       }
@@ -264,10 +372,13 @@ export function CesiumGlobe({
       )}
 
       {isLoaded && (
-        <div className="absolute bottom-4 left-4 bg-black/50 text-white text-sm p-3 rounded backdrop-blur-sm">
+        <div className="absolute bottom-4 left-4 bg-black/50 text-white text-sm p-3 rounded backdrop-blur-sm max-w-md">
           <p className="font-semibold">🌍 Interactive Satellite Globe</p>
           <p className="text-xs opacity-80 mt-1">
-            Click orange markers • Drag to rotate • Scroll to zoom • Right-click + drag to tilt
+            Click orange markers • Drag to rotate • Scroll to zoom
+          </p>
+          <p className="text-xs opacity-80">
+            WASD keys: Tilt and pan camera • 🌙 Live shadows • 🔄 Reset view
           </p>
           <p className="text-xs opacity-70 mt-1">
             Status: {status}
@@ -275,28 +386,9 @@ export function CesiumGlobe({
         </div>
       )}
 
-      {isLoaded && (
-        <button
-          onClick={resetView}
-          className="absolute top-4 right-4 bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg font-medium transition-colors shadow-lg flex items-center gap-2"
-          title="Reset to default Earth view"
-        >
-          <svg 
-            width="16" 
-            height="16" 
-            viewBox="0 0 24 24" 
-            fill="none" 
-            xmlns="http://www.w3.org/2000/svg"
-            className="text-white"
-          >
-            <path 
-              d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" 
-              fill="currentColor"
-            />
-          </svg>
-          Reset View
-        </button>
-      )}
+      
     </div>
   );
-}
+});
+
+CesiumGlobe.displayName = 'CesiumGlobe';

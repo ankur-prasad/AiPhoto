@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import LocationList from './LocationList';
 import { Location } from '@/data/types';
-import { Grid3X3 } from 'lucide-react';
 import { CesiumGlobe } from './CesiumGlobe';
 
 interface GlobeViewProps {
@@ -22,6 +21,9 @@ const GlobeView: React.FC<GlobeViewProps> = ({
   isTransitioning
 }) => {
   const [activeLocation, setActiveLocation] = useState<Location | null>(null);
+  const [isLiveTime, setIsLiveTime] = useState(false);
+  const cesiumGlobeRef = useRef<{ viewer: any } | null>(null);
+
 
   const handleLocationSelect = (location: Location) => {
     setActiveLocation(location);
@@ -41,6 +43,7 @@ const GlobeView: React.FC<GlobeViewProps> = ({
       <div className="flex-1 relative bg-gradient-to-br from-slate-900 to-blue-900 flex items-center justify-center">
         {/* Cesium Globe */}
         <CesiumGlobe 
+          ref={cesiumGlobeRef}
           className="w-full h-full"
           locations={locations}
           autoRotate={false}
@@ -52,28 +55,18 @@ const GlobeView: React.FC<GlobeViewProps> = ({
           }}
         />
 
-        {/* Header with back button and view switch */}
-        <div className="absolute top-8 left-8 right-8 flex justify-between items-center">
+        {/* Header with back button and title */}
+        <div className="absolute top-8 left-8 flex items-center gap-6">
           <button
             onClick={onBackClick}
             className="p-3 px-6 rounded-full bg-white/10 backdrop-blur-sm hover:bg-white/20 transition-all duration-300 text-white cursor-pointer"
           >
             ← Back
           </button>
-          
-          {onSwitchToGallery && (
-            <div className="flex items-center">
-              <h1 className="text-4xl font-bold text-white tracking-wider mr-6">PHOTOGRAPHY</h1>
-              <button
-                onClick={onSwitchToGallery}
-                className="py-2 px-4 rounded-lg bg-white/10 backdrop-blur-sm hover:bg-white/20 transition-all duration-300 text-white flex items-center gap-2 cursor-pointer"
-              >
-                <Grid3X3 size={18} />
-                <span>Switch to Gallery View</span>
-              </button>
-            </div>
-          )}
+          <h1 className="text-4xl font-bold text-white tracking-wider">GLOBE VIEW</h1>
         </div>
+
+        {/* Top right control buttons removed */}
       </div>
     </div>
   );
