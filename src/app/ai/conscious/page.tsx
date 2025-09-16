@@ -7,8 +7,20 @@ import { useRouter } from 'next/navigation';
 export default function ConsciousAIPage() {
   const router = useRouter();
 
+  // Ensure page is scrollable
+  React.useEffect(() => {
+    document.body.style.overflow = 'auto';
+    document.body.style.height = 'auto';
+    
+    return () => {
+      // Cleanup when leaving page
+      document.body.style.overflow = '';
+      document.body.style.height = '';
+    };
+  }, []);
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-orange-900/20 to-slate-900">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-orange-900/20 to-slate-900 overflow-y-auto">
       <div className="container mx-auto px-4 py-8">
         {/* Back Button */}
         <button
@@ -124,6 +136,9 @@ export default function ConsciousAIPage() {
           </div>
         </div>
       </div>
+      
+      {/* Extra spacing for scrolling */}
+      <div className="h-16"></div>
     </div>
   );
 }

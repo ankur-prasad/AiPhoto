@@ -19,9 +19,7 @@ html, body {
 body {
   color: rgb(var(--foreground-rgb));
   background: black; /* Start with black background */
-  height: 100vh;
   margin: 0;
-  overflow: hidden;
   cursor: none; /* Hide default cursor */
 }
 

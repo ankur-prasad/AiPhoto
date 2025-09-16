@@ -1,6 +1,5 @@
 "use client"
 
-import { ArrowLeft } from 'lucide-react'
 import { HoverSlider,
   HoverSliderImage,
   HoverSliderImageWrap,
@@ -41,16 +40,6 @@ const SLIDES = [
 export function CategoryView({ onBackClick, isTransitioning }: CategoryViewProps) {
     return (
         <div className="relative min-h-screen bg-black text-white">
-          {/* Back Button */}
-          <div className="absolute top-6 left-6 z-50">
-            <button
-              onClick={onBackClick}
-              className="p-3 rounded-full bg-white/10 backdrop-blur-sm hover:bg-white/20 transition-all duration-300 text-white cursor-pointer border border-white/20"
-            >
-              <ArrowLeft size={20} />
-            </button>
-          </div>
-
           <HoverSlider className="min-h-svh place-content-center p-6 md:px-12 bg-black text-white">
             <h3 className="mb-6 text-gray-400 text-xs font-medium uppercase tracking-wider">
               / photography categories

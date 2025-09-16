@@ -55,14 +55,8 @@ const GlobeView: React.FC<GlobeViewProps> = ({
           }}
         />
 
-        {/* Header with back button and title */}
-        <div className="absolute top-8 left-8 flex items-center gap-6">
-          <button
-            onClick={onBackClick}
-            className="p-3 px-6 rounded-full bg-white/10 backdrop-blur-sm hover:bg-white/20 transition-all duration-300 text-white cursor-pointer"
-          >
-            ← Back
-          </button>
+        {/* Title only - back button now in header */}
+        <div className="absolute top-8 left-8">
           <h1 className="text-4xl font-bold text-white tracking-wider">GLOBE VIEW</h1>
         </div>
 
