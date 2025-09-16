@@ -65,7 +65,7 @@ export const CesiumGlobe = forwardRef<CesiumGlobeRef, CesiumGlobeProps>(({
   // Expose the viewer to parent component
   useImperativeHandle(ref, () => ({
     viewer: viewerRef.current
-  }), [isLoaded]);
+  }), []);
 
   
 

@@ -12,7 +12,7 @@ interface LandingPageProps {
   shouldReverseDivider?: boolean;
   lastClickedSide?: 'left' | 'right' | null;
   hideLandingText?: boolean;
-  currentView?: 'landing' | 'selection' | 'gallery' | 'globe' | 'favorites' | 'category' | 'ai' | 'ai-selection' | 'interactive-map';
+  currentView?: 'landing' | 'selection' | 'gallery' | 'globe' | 'favorites' | 'category' | 'ai' | 'ai-selection';
 }
 
 const LandingPage: React.FC<LandingPageProps> = ({ 

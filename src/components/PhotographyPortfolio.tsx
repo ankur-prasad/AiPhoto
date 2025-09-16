@@ -27,7 +27,7 @@ const PhotographyPortfolio: React.FC = () => {
   const [showLoading, setShowLoading] = useState(true);
   const [loadingComplete, setLoadingComplete] = useState(false);
   const [loadingExiting, setLoadingExiting] = useState(false);
-  const [currentView, setCurrentView] = useState<'landing' | 'selection' | 'gallery' | 'globe' | 'favorites' | 'category' | 'ai' | 'ai-selection' | 'interactive-map'>('landing');
+  const [currentView, setCurrentView] = useState<'landing' | 'selection' | 'gallery' | 'globe' | 'favorites' | 'category' | 'ai' | 'ai-selection'>('landing');
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
@@ -179,7 +179,7 @@ const PhotographyPortfolio: React.FC = () => {
 
   const handleBackClick = () => {
     // Only trigger reverse animation when coming back from selection, AI selection, or interactive map views
-    if (currentView === 'selection' || currentView === 'ai-selection' || currentView === 'interactive-map') {
+    if (currentView === 'selection' || currentView === 'ai-selection') {
       // Clear any existing timeouts from forward animations
       clearAllTimeouts();
       
@@ -282,21 +282,17 @@ const PhotographyPortfolio: React.FC = () => {
   };
 
   // Handle navigation menu actions
-  const handleOpenInteractiveMap = () => {
-    setIsTransitioning(true);
-    
-    setTimeout(() => {
-      setCurrentView('interactive-map');
-      setTimeout(() => {
-        setIsTransitioning(false);
-      }, 100);
-    }, 500);
+  const handleOpenAIImagination = () => {
+    // Navigate to the AI Imagination page
+    if (typeof window !== 'undefined') {
+      window.location.href = '/ai-imagination';
+    }
   };
 
-  const handleOpenTheoryOfEverything = () => {
-    // Navigate to the Theory of Everything page
+  const handleOpenConsciousAI = () => {
+    // Navigate to the Conscious AI page
     if (typeof window !== 'undefined') {
-      window.location.href = '/theory-of-everything';
+      window.location.href = '/conscious-ai';
     }
   };
 
@@ -417,16 +413,10 @@ const PhotographyPortfolio: React.FC = () => {
             <div className="absolute inset-0 z-10">
               <AISelectionPage
                 onBackClick={handleBackClick}
-                onOpenInteractiveMap={handleOpenInteractiveMap}
-                onOpenTheoryOfEverything={handleOpenTheoryOfEverything}
+                onOpenAIImagination={handleOpenAIImagination}
+                onOpenConsciousAI={handleOpenConsciousAI}
                 isTransitioning={isTransitioning}
               />
-            </div>
-          )}
-          
-          {currentView === 'interactive-map' && (
-            <div className="absolute inset-0 z-10">
-              <InteractiveKnowledgeMap onBackClick={handleBackClick} />
             </div>
           )}
           
