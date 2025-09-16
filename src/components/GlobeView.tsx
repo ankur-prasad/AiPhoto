@@ -31,7 +31,7 @@ const GlobeView: React.FC<GlobeViewProps> = ({
   };
 
   return (
-    <div className={`relative h-full flex transition-all duration-1000 ease-out ${isTransitioning ? 'opacity-0' : 'opacity-100'}`}>
+    <div className={`relative h-full overflow-hidden flex transition-all duration-1000 ease-out ${isTransitioning ? 'opacity-0' : 'opacity-100'}`}>
       {/* Left Side - Location List */}
       <LocationList 
         locations={locations} 

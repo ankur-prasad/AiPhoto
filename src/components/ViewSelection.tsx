@@ -24,7 +24,7 @@ const ViewSelection: React.FC<ViewSelectionProps> = ({
   isTransitioning 
 }) => {
   return (
-    <div className="relative h-full w-full">
+    <div className="relative h-full w-full overflow-hidden">
       {/* Frame border with glowing effect */}
       <div className="absolute inset-4 rounded-[1.5rem] border-[0.75px] border-stone-300/30 p-1">
         <GlowingEffect

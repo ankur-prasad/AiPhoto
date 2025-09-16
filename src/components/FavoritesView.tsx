@@ -13,7 +13,7 @@ const FavoritesView: React.FC<FavoritesViewProps> = ({
   isTransitioning 
 }) => {
   return (
-    <div className={`h-full w-full flex flex-col transition-opacity duration-1000 ${isTransitioning ? 'opacity-0' : 'opacity-100'} relative`}>
+    <div className={`h-full w-full overflow-hidden flex flex-col transition-opacity duration-1000 ${isTransitioning ? 'opacity-0' : 'opacity-100'} relative`}>
 
       {/* Header */}
       <div className="py-6 px-10 flex items-center justify-between">

@@ -22,7 +22,7 @@ const AISelectionPage: React.FC<AISelectionPageProps> = ({
   const ROBOT_SCENE_URL = "https://prod.spline.design/PyzDhpQ9E5f1E3MT/scene.splinecode";
   
   return (
-    <div className={`relative h-full w-full flex flex-col items-center justify-center transition-all duration-1000 ease-out ${isTransitioning ? 'opacity-0' : 'opacity-100'}`}>
+    <div className={`relative h-full w-full overflow-hidden flex flex-col items-center justify-center transition-all duration-1000 ease-out ${isTransitioning ? 'opacity-0' : 'opacity-100'}`}>
       
       {/* 3D Robot Background */}
       <div className="absolute inset-0 z-0">

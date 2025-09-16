@@ -10,7 +10,7 @@ interface GalleryViewProps {
 
 export default function GalleryView({ onBackClick, onSwitchToGlobe, isTransitioning }: GalleryViewProps) {
   return (
-    <div className="relative h-screen w-screen">
+    <div className="relative h-screen w-screen overflow-hidden">
       {/* Draggable Grid */}
       <DemoOne />
     </div>

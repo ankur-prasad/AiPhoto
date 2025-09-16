@@ -39,7 +39,7 @@ const SLIDES = [
 
 export function CategoryView({ onBackClick, isTransitioning }: CategoryViewProps) {
     return (
-        <div className="relative min-h-screen bg-black text-white">
+        <div className="relative min-h-screen overflow-hidden bg-black text-white">
           <HoverSlider className="min-h-svh place-content-center p-6 md:px-12 bg-black text-white">
             <h3 className="mb-6 text-gray-400 text-xs font-medium uppercase tracking-wider">
               / photography categories
