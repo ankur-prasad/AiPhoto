@@ -19,7 +19,7 @@
     "class-variance-authority": "^0.7.1",
     "cobe": "^0.6.4",
     "d3": "^7.9.0",
-    "framer-motion": "^10.16.4",
+    "framer-motion": "^10.18.0",
     "gsap": "^3.12.2",
     "lucide-react": "^0.284.0",
     "next": "14.2.31",
