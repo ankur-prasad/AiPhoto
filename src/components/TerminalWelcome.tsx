@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Typewriter } from './ui/Typewriter';
+import InteractiveScrambledText from './ui/interactive-scrambled-text';
 
 interface TerminalWelcomeProps {
   onEnterSite?: () => void;
@@ -29,6 +30,7 @@ const TerminalWelcome: React.FC<TerminalWelcomeProps> = ({ onEnterSite }) => {
   const [privacyInputComplete, setPrivacyInputComplete] = useState(false);
   const [showFinalSequence, setShowFinalSequence] = useState(false);
   const [showFinalInput, setShowFinalInput] = useState(false);
+  const [showTransitionAnimation, setShowTransitionAnimation] = useState(false);
   
   const router = useRouter();
 
@@ -186,7 +188,13 @@ const TerminalWelcome: React.FC<TerminalWelcomeProps> = ({ onEnterSite }) => {
 
   const handleFinalSelection = () => {
     if (userInput.toLowerCase() === 'y' || userInput.toLowerCase() === 'yes') {
-      router.push('/home');
+      // Start transition animation
+      setShowTransitionAnimation(true);
+      
+      // Navigate after animation completes
+      setTimeout(() => {
+        router.push('/home');
+      }, 3000); // 3 second animation
     } else if (userInput.toLowerCase() === 'n' || userInput.toLowerCase() === 'no') {
       setUserInput('');
       setCursorPosition(0);
@@ -209,7 +217,9 @@ const TerminalWelcome: React.FC<TerminalWelcomeProps> = ({ onEnterSite }) => {
   };
 
   return (
-    <div className="min-h-screen bg-black text-green-400 font-mono text-sm p-8 overflow-y-auto flex flex-col justify-end">
+    <div className={`min-h-screen bg-black text-green-400 font-mono text-sm p-8 overflow-y-auto flex flex-col justify-end transition-opacity duration-1000 ${
+      showTransitionAnimation ? 'opacity-30' : 'opacity-100'
+    }`}>
       <div className="max-w-4xl space-y-4 flex-shrink-0">
         
         {/* Header Sequence */}
@@ -275,39 +285,69 @@ const TerminalWelcome: React.FC<TerminalWelcomeProps> = ({ onEnterSite }) => {
           </div>
         )}
 
-        {/* System Initialization - Instant display */}
+        {/* System Initialization - Instant display with interactive scramble effect */}
         {showSystemInit && (
-          <div className="font-mono text-green-400 whitespace-pre-line">
+          <InteractiveScrambledText
+            radius={70}
+            duration={1.0}
+            speed={0.6}
+            scrambleChars={'.:|-_=+#@$%&*'}
+            className="font-mono text-green-400 text-sm whitespace-pre-line"
+          >
             {systemInitSequence}
-          </div>
+          </InteractiveScrambledText>
         )}
 
-        {/* Loading Items - Instant display */}
+        {/* Loading Items - Instant display with interactive scramble effect */}
         {showLoadingItems && (
-          <div className="font-mono text-green-400 whitespace-pre-line">
+          <InteractiveScrambledText
+            radius={75}
+            duration={1.1}
+            speed={0.5}
+            scrambleChars={'.:|-_=+#@$%&*'}
+            className="font-mono text-green-400 text-sm whitespace-pre-line"
+          >
             {loadingItemsSequence}
-          </div>
+          </InteractiveScrambledText>
         )}
 
-        {/* Portfolio Header - Instant display */}
+        {/* Portfolio Header - Instant display with interactive scramble effect */}
         {showPortfolioHeader && (
-          <div className="font-mono text-green-400 whitespace-pre-line">
+          <InteractiveScrambledText
+            radius={90}
+            duration={1.0}
+            speed={0.5}
+            scrambleChars={'.:|-_=+#@$%&*'}
+            className="font-mono text-green-400 text-sm whitespace-pre-line"
+          >
             {portfolioHeaderSequence}
-          </div>
+          </InteractiveScrambledText>
         )}
 
-        {/* Welcome Text - Instant display */}
+        {/* Welcome Text - Instant display with interactive scramble effect */}
         {showWelcomeText && (
-          <div className="font-mono text-green-400 whitespace-pre-line">
+          <InteractiveScrambledText
+            radius={80}
+            duration={1.2}
+            speed={0.6}
+            scrambleChars={'.:|-_=+#@$%&*'}
+            className="font-mono text-green-400 text-sm whitespace-pre-line"
+          >
             {welcomeTextSequence}
-          </div>
+          </InteractiveScrambledText>
         )}
 
-        {/* Privacy Configuration - Instant display */}
+        {/* Privacy Configuration - Instant display with interactive scramble effect */}
         {showPrivacySequence && (
-          <div className="font-mono text-green-400 whitespace-pre-line">
+          <InteractiveScrambledText
+            radius={70}
+            duration={1.5}
+            speed={0.4}
+            scrambleChars={'.:|-_=+#@$%&*'}
+            className="font-mono text-green-400 text-sm whitespace-pre-line"
+          >
             {privacySequence}
-          </div>
+          </InteractiveScrambledText>
         )}
 
         {/* Privacy Input */}
@@ -354,9 +394,15 @@ const TerminalWelcome: React.FC<TerminalWelcomeProps> = ({ onEnterSite }) => {
 
         {/* Final Sequence - Instant display */}
         {showFinalSequence && (
-          <div className="font-mono text-green-400 whitespace-pre-line">
+          <InteractiveScrambledText
+            radius={100}
+            duration={1.3}
+            speed={0.5}
+            scrambleChars={'.:|-_=+#@$%&*'}
+            className="font-mono text-green-400 text-sm whitespace-pre-line"
+          >
             {getFinalSequence()}
-          </div>
+          </InteractiveScrambledText>
         )}
 
         {/* Final Input */}
@@ -388,6 +434,46 @@ const TerminalWelcome: React.FC<TerminalWelcomeProps> = ({ onEnterSite }) => {
                 autoFocus
                 style={{ caretColor: 'transparent' }}
               />
+            </div>
+          </div>
+        )}
+
+        {/* Transition Animation Overlay */}
+        {showTransitionAnimation && (
+          <div className="fixed inset-0 z-50 pointer-events-none">
+            
+            {/* Moving Cyan Light Beam that follows border path */}
+            <div className="absolute w-4 h-4 animate-border-travel">
+              <div className="w-full h-full bg-cyan-400 rounded-full shadow-lg shadow-cyan-400/80" style={{
+                filter: 'drop-shadow(0 0 12px rgba(6, 182, 212, 1))'
+              }}></div>
+            </div>
+
+            {/* Red Dot Formation - appears exactly where beam ends (top center) */}
+            <div className="absolute animate-dot-formation" style={{
+              top: '8px',
+              left: '50%',
+              transform: 'translateX(-50%)'
+            }}>
+              <div className="w-3 h-3 bg-red-500 rounded-full shadow-lg shadow-red-500/50"></div>
+            </div>
+
+            {/* Split Animation Lines - emanate from the final dot position */}
+            <div className="absolute animate-split-lines" style={{
+              top: '8px',
+              left: '50%',
+              transform: 'translateX(-50%)'
+            }}>
+              {/* Horizontal split line */}
+              <div className="absolute w-0 h-1 bg-gradient-to-r from-red-500 via-orange-400 to-cyan-400 animate-split-horizontal transform -translate-y-0.5 shadow-lg" style={{
+                left: '50%',
+                transform: 'translateX(-50%) translateY(-50%)'
+              }}></div>
+              {/* Vertical split line */}
+              <div className="absolute h-0 w-1 bg-gradient-to-b from-red-500 via-orange-400 to-cyan-400 animate-split-vertical transform -translate-x-0.5 shadow-lg" style={{
+                top: '50%',
+                transform: 'translateX(-50%) translateY(-50%)'
+              }}></div>
             </div>
           </div>
         )}

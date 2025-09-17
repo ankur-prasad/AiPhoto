@@ -462,3 +462,165 @@ div:has(> *[title*="Built with Spline"]) {
   opacity: 0.05 !important;
   filter: blur(3px) !important;
 }
+
+/* Terminal to Home Transition Animations */
+
+/* Beam traveling around the border in a rectangular path */
+@keyframes border-travel {
+  0% {
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  /* Travel right to top-right corner */
+  25% {
+    top: 8px;
+    left: calc(100% - 16px);
+    transform: translateX(0);
+  }
+  /* Travel down to bottom-right corner */
+  50% {
+    top: calc(100% - 16px);
+    left: calc(100% - 16px);
+    transform: translateX(0);
+  }
+  /* Travel left to bottom-left corner */
+  75% {
+    top: calc(100% - 16px);
+    left: 8px;
+    transform: translateX(0);
+  }
+  /* Travel up to top-left corner */
+  90% {
+    top: 8px;
+    left: 8px;
+    transform: translateX(0);
+  }
+  /* Travel back to starting position (top center) */
+  100% {
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+/* Dot formation - cyan beam transforms into red dot */
+@keyframes dot-formation {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0);
+  }
+  66.6% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0);
+  }
+  70% {
+    opacity: 1;
+    transform: translateX(-50%) scale(0.5);
+    background-color: rgba(6, 182, 212, 1);
+  }
+  75% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.2);
+    background-color: rgba(239, 68, 68, 1);
+  }
+  80% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+    background-color: rgba(239, 68, 68, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+    background-color: rgba(239, 68, 68, 1);
+  }
+}
+
+/* Split lines emanating from dot */
+@keyframes split-lines {
+  0% {
+    opacity: 0;
+  }
+  80% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes split-horizontal {
+  0% {
+    width: 0;
+    opacity: 0;
+  }
+  80% {
+    width: 0;
+    opacity: 0;
+  }
+  90% {
+    width: 50vw;
+    opacity: 0.8;
+  }
+  100% {
+    width: 100vw;
+    opacity: 1;
+  }
+}
+
+@keyframes split-vertical {
+  0% {
+    height: 0;
+    opacity: 0;
+  }
+  80% {
+    height: 0;
+    opacity: 0;
+  }
+  90% {
+    height: 50vh;
+    opacity: 0.8;
+  }
+  100% {
+    height: 100vh;
+    opacity: 1;
+  }
+}
+
+/* Animation classes */
+.animate-border-travel {
+  animation: border-travel 2s ease-in-out;
+}
+
+.animate-dot-formation {
+  animation: dot-formation 3s ease-in-out;
+}
+
+.animate-split-lines {
+  animation: split-lines 3s ease-in-out;
+}
+
+.animate-split-horizontal {
+  animation: split-horizontal 3s ease-in-out;
+}
+
+.animate-split-vertical {
+  animation: split-vertical 3s ease-in-out;
+}
+
+/* Terminal fade out during transition */
+@keyframes fade-out-terminal {
+  0% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0.2;
+  }
+}
+
+.animate-fade-out-terminal {
+  animation: fade-out-terminal 2s ease-in-out forwards;
+}
